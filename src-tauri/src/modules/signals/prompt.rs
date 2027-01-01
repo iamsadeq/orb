@@ -15,7 +15,7 @@ use crate::{
     modules::day_end,
 };
 
-const LABEL: &str = "morning";
+pub const LABEL: &str = "morning";
 
 static OPENING: AtomicBool = AtomicBool::new(false);
 /// Opened by itself, so closing it without an answer counts as "Later".
@@ -25,6 +25,11 @@ pub fn open(app: &AppHandle) {
     if !window::focus(app, LABEL) {
         create(app, false);
     }
+}
+
+/// After its page broke down. It stays the kind of window it was.
+pub fn reopen(app: &AppHandle) {
+    create(app, PROMPTED.load(SeqCst));
 }
 
 /// Waits while the screen is locked too: the lock screen counts as full screen.

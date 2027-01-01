@@ -6,7 +6,7 @@ use tauri::AppHandle;
 
 use crate::core::{log, window};
 
-const LABEL: &str = "main";
+pub const LABEL: &str = "main";
 
 pub fn open(app: &AppHandle) {
     if window::focus(app, LABEL) {

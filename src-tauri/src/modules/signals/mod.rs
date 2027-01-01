@@ -1,4 +1,4 @@
-mod prompt;
+pub mod prompt;
 pub mod store;
 
 use tauri::{AppHandle, State, WebviewWindow};

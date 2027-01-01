@@ -6,7 +6,10 @@ use std::{env, error::Error};
 use tauri::{AppHandle, Manager, RunEvent};
 
 use crate::{
-    core::{autostart, db::Db, dialog, log, migrations::ModuleMigrations, settings, ticker, tray},
+    core::{
+        autostart, db::Db, dialog, log, migrations::ModuleMigrations, recovery, settings, ticker,
+        tray,
+    },
     modules::{
         dashboard, day_end, habits, preferences, signals, tasks, usage, usage::Usage, widget,
         widget::Widget,
@@ -56,6 +59,16 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+/// The widget is missing here because it comes back by itself.
+fn reopen(app: &AppHandle, label: &str) {
+    match label {
+        dashboard::LABEL => dashboard::open(app),
+        day_end::LABEL => day_end::open(app),
+        signals::prompt::LABEL => signals::prompt::reopen(app),
+        _ => {}
+    }
+}
+
 pub fn run() {
     let mut context = tauri::generate_context!();
     if cfg!(debug_assertions) {
@@ -72,6 +85,7 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             dashboard::open(app);
         }))
+        .plugin(recovery::plugin(reopen))
         .invoke_handler(tauri::generate_handler![
             log_page_error,
             dashboard::dashboard_open,

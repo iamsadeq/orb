@@ -172,6 +172,7 @@ Bunlar yukarıdaki bölümlerle çelişirse bunlar geçerlidir.
 - **Alışkanlıklar:** seri (streak) sayacı ve kırmızı uyarı yok, "5 of 7 days" yazar. Kaçan gün sonradan işaretlenebilir.
 - **Yedekten dönme:** dönmeden önce o anki veri de yedeklenir, yani geri alınabilir.
 - **Kurulum:** sadece bu kullanıcı için, yönetici izni istemez. Kaldırırken "Delete the application data" kutusu işaretlenirse bütün veriler ve yedekler silinir.
+- **Boş kalan pencereler:** kapatma iptal edilince WebView2 süreci kapanmış olabilir, pencereler boş kalır. `core/recovery.rs` bunu fark eder ve pencereleri yeniden açar.
 - **Hata günlüğü:** veri klasöründe `orb.log`, en fazla 1 MB, eskisi `orb.old.log`.
 
 ## 7. Şimdilik yok

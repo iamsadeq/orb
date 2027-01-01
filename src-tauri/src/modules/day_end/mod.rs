@@ -15,7 +15,7 @@ use super::{
 };
 use crate::core::{clock, db::Db, events, log, power, window};
 
-const LABEL: &str = "evening";
+pub const LABEL: &str = "evening";
 
 #[derive(Deserialize, Clone, Copy)]
 pub struct HabitMark {

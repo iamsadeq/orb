@@ -1,6 +1,6 @@
 [package]
 name = "orb"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 publish = false
 
@@ -16,7 +16,8 @@ tauri-plugin-single-instance = "2"
 serde = { version = "1", features = ["derive"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 rusqlite = { version = "0.44", features = ["bundled", "backup"] }
-# Same version as Tauri, so window handles can be shared.
+# Both in the same version as Tauri, so handles can be shared.
+webview2-com = "0.39"
 windows = { version = "0.62", features = [
   "Win32_Foundation",
   "Win32_Graphics_Dwm",
