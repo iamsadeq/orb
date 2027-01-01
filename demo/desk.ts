@@ -22,9 +22,11 @@ export type Host = {
   /** The widget is always as large as its content. */
   resize(width: number, height: number): void;
   /** The day was ended, or the signals were saved. */
-  finished(label: "morning" | "evening"): void;
+  finished(label: "morning" | "evening", then?: string): void;
   /** Whether the timer belongs into the corner of the screen. */
   timer(inCorner: boolean): void;
+  /** The language or the theme was changed, maybe inside a window. */
+  profile(language: Language, dark: boolean): void;
 };
 export type Desk = ReturnType<typeof createDesk>;
 
@@ -305,7 +307,7 @@ export function createDesk(host: Host) {
         changes.habits_set_done!({ id, done, day: today } as never, "evening");
       closed = true;
       session = null;
-      queueMicrotask(() => host.finished("evening"));
+      queueMicrotask(() => host.finished("evening", args.then));
     },
   };
 
@@ -332,6 +334,7 @@ export function createDesk(host: Host) {
 
   const changed = () => {
     host.timer(session !== null && !session.full);
+    host.profile(profile.language, profile.theme !== "light");
     tell("data-changed");
   };
   const call = (label: Label, command: string, args: Args) => {

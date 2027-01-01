@@ -1,1 +1,54 @@
-/* Only for the demo: Orb itself is never this narrow. */
+/* Only for visitors with a phone: a window of Orb is never this narrow. "body"
+   makes these rules stronger than those of the app. */
+@media (max-width: 700px) {
+  body .title-bar .command,
+  body .window-buttons .minimize,
+  body .window-buttons .maximize {
+    display: none;
+  }
+
+  body .day-screen {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body .day-screen aside {
+    padding: 24px 22px 20px;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  body .day-screen aside img {
+    display: none;
+  }
+
+  body .day-screen h1 {
+    font-size: 34px;
+  }
+
+  body .day-screen main {
+    padding: 24px 22px;
+  }
+
+  body .day-screen main > form {
+    gap: 14px;
+  }
+
+  body .evening {
+    gap: 22px;
+  }
+
+  body .evening legend,
+  body .evening .choices {
+    float: none;
+    width: 100%;
+  }
+
+  body .evening .buttons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body .evening .buttons button {
+    height: 46px;
+  }
+}
