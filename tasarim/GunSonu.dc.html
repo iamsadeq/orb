@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Gün sonu ve sabah sorusu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0B5563}a:hover{color:#083E49}
+button,input{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #FF6B4A;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; display: flex; flex-wrap: wrap; background: #083E49; color: #10242B; font-family: Onest, 'Segoe UI', sans-serif; font-size: 16px; line-height: 1.4">
+<sc-if value="{{ aksam }}" hint-placeholder-val="{{ true }}">
+<div style="position: relative; flex: 1 1 340px; min-height: 250px; overflow: hidden; background: #083E49; color: #FFFFFF">
+<svg aria-hidden="true" viewBox="0 0 480 900" preserveAspectRatio="xMidYMax slice" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<circle cx="300" cy="800" r="85" fill="#FF6B4A"></circle>
+<path d="M0 780 C120 740 260 800 480 750 L480 900 L0 900 Z" fill="#12586A"></path>
+<path d="M0 850 C160 810 320 860 480 830 L480 900 L0 900 Z" fill="#2B7F8C"></path>
+</svg>
+<div style="position: relative; padding: clamp(20px, 4vw, 48px); display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-size: clamp(32px, 4vw, 48px); line-height: 1.05; font-weight: 800; text-wrap: balance">Bugün nasıl geçti?</h1>
+<p style="margin: 0; font-size: 17px">31 Aralık Perşembe, 5 sa 35 dk ekran</p>
+</div>
+</div>
+<div style="flex: 2 1 540px; min-width: min(100%, 320px); box-sizing: border-box; background: #FFFFFF; padding: clamp(20px, 4vw, 48px); display: flex; flex-direction: column; gap: 28px">
+<section style="display: flex; flex-direction: column">
+<h2 style="margin: 0 0 6px; font-size: 22px; font-weight: 800">Sinyaller</h2>
+<sc-for list="{{ sinyaller }}" as="s" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 0; border-bottom: 1px solid #CBDADD">
+<span style="flex: 1 1 220px; font-size: 18px; font-weight: 600">{{ s.ad }}</span>
+<div role="group" aria-label="{{ s.ad }}" style="display: flex; gap: 6px">
+<sc-for list="{{ s.secenekler }}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{ o.sec }}" aria-pressed="{{ o.secili }}" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid {{ o.kenar }}; background: {{ o.zemin }}; color: {{ o.renk }}; font-weight: 600; cursor: pointer">{{ o.ad }}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 800">Alışkanlıklar</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ aliskanliklar }}" as="a" hint-placeholder-count="4">
+<button type="button" onClick="{{ a.degistir }}" aria-pressed="{{ a.bitti }}" style="min-height: 48px; padding: 0 16px; border-radius: 24px; border: 2px solid {{ a.kenar }}; background: {{ a.zemin }}; color: #10242B; font-weight: 600; cursor: pointer">{{ a.ad }}</button>
+</sc-for>
+</div>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" onClick="{{ kapat }}" style="flex: 1 1 200px; min-height: 52px; padding: 0 20px; border: 0; border-radius: 8px; background: #0B5563; color: #FFFFFF; font-weight: 600; cursor: pointer">Kaydet ve bilgisayarı kapat</button>
+<button type="button" onClick="{{ kapat }}" style="flex: 1 1 200px; min-height: 52px; padding: 0 20px; border: 0; border-radius: 8px; background: #0B5563; color: #FFFFFF; font-weight: 600; cursor: pointer">Kaydet ve uyku moduna al</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ sabah }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; flex: 1 1 340px; min-height: 250px; overflow: hidden; background: #CDE7E8; color: #10242B">
+<svg aria-hidden="true" viewBox="0 0 480 900" preserveAspectRatio="xMidYMax slice" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<circle cx="385" cy="775" r="80" fill="#FF6B4A"></circle>
+<path d="M0 790 C120 750 260 810 480 760 L480 900 L0 900 Z" fill="#6FB3BA"></path>
+<path d="M0 850 C160 810 320 860 480 830 L480 900 L0 900 Z" fill="#2B7F8C"></path>
+</svg>
+<div style="position: relative; padding: clamp(20px, 4vw, 48px); display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-size: clamp(32px, 4vw, 48px); line-height: 1.05; font-weight: 800">Günaydın</h1>
+<p style="margin: 0; font-size: 17px">1 Ocak Cuma, günün ilk açılışı</p>
+</div>
+</div>
+<div style="flex: 2 1 540px; min-width: min(100%, 320px); box-sizing: border-box; background: #FFFFFF; padding: clamp(20px, 4vw, 48px); display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 800">Bugünün 3 sinyali ne?</h2>
+<sc-for list="{{ yarinki }}" as="y" hint-placeholder-count="3">
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-weight: 600">{{ y.etiket }}</span>
+<input value="{{ y.ad }}" onChange="{{ y.yaz }}" placeholder="Bitirmek istediğiniz iş" style="min-height: 52px; box-sizing: border-box; width: 100%; padding: 0 14px; border: 1px solid #7C979D; border-radius: 8px; background: #FFFFFF; color: #10242B; font-size: 17px">
+</label>
+</sc-for>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<a href="Main.dc.html" style="flex: 1 1 200px; min-height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #0B5563; color: #FFFFFF; font-weight: 600; text-decoration: none">Günü başlat</a>
+<button type="button" onClick="{{ geri }}" style="flex: 1 1 200px; min-height: 52px; padding: 0 20px; border: 1px solid #0B5563; border-radius: 8px; background: #FFFFFF; color: #083E49; font-weight: 600; cursor: pointer">Gün sonuna dön</button>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      ekran: 'aksam',
+      sinyaller: [
+        { ad: 'Video kurgusunu bitir', karar: 'Yapıldı' },
+        { ad: 'Sınav notlarını çalış', karar: 'Yarına' },
+        { ad: 'Haftalık gönderileri planla', karar: 'Yapıldı' }
+      ],
+      aliskanliklar: [
+        { ad: 'Kitap oku', bitti: true },
+        { ad: 'Spor', bitti: false },
+        { ad: 'Su iç', bitti: true },
+        { ad: 'Erken kalk', bitti: false }
+      ],
+      yarinki: []
+    };
+  }
+  kapat() {
+    this.setState((st) => {
+      const kalan = st.sinyaller.filter((x) => x.karar === 'Yarına').map((x) => ({ ad: x.ad, kaldi: true }));
+      while (kalan.length < 3) kalan.push({ ad: '', kaldi: false });
+      return { yarinki: kalan, ekran: 'sabah' };
+    });
+  }
+  renderVals() {
+    const st = this.state;
+    const sira = ['Birinci', 'İkinci', 'Üçüncü'];
+    return {
+      aksam: st.ekran === 'aksam',
+      sabah: st.ekran === 'sabah',
+      sinyaller: st.sinyaller.map((x, n) => ({
+        ...x,
+        secenekler: ['Yapıldı', 'Yarına', 'Sil'].map((ad) => {
+          const secili = x.karar === ad;
+          return {
+            ad,
+            secili,
+            zemin: secili ? (ad === 'Yapıldı' ? '#FF6B4A' : '#0B5563') : '#FFFFFF',
+            renk: secili && ad !== 'Yapıldı' ? '#FFFFFF' : '#10242B',
+            kenar: secili ? (ad === 'Yapıldı' ? '#FF6B4A' : '#0B5563') : '#7C979D',
+            sec: () => this.setState((s) => ({ sinyaller: s.sinyaller.map((y, k) => (k === n ? { ...y, karar: ad } : y)) }))
+          };
+        })
+      })),
+      aliskanliklar: st.aliskanliklar.map((x, n) => ({
+        ...x,
+        zemin: x.bitti ? '#FF6B4A' : '#FFFFFF',
+        kenar: x.bitti ? '#FF6B4A' : '#7C979D',
+        degistir: () => this.setState((s) => ({ aliskanliklar: s.aliskanliklar.map((y, k) => (k === n ? { ...y, bitti: !y.bitti } : y)) }))
+      })),
+      yarinki: st.yarinki.map((x, n) => ({
+        ...x,
+        etiket: sira[n] + ' sinyal' + (x.kaldi ? ' (dünden kaldı)' : ''),
+        yaz: (e) => {
+          const ad = e.target.value;
+          this.setState((s) => ({ yarinki: s.yarinki.map((y, k) => (k === n ? { ...y, ad } : y)) }));
+        }
+      })),
+      kapat: () => this.kapat(),
+      geri: () => this.setState({ ekran: 'aksam' })
+    };
+  }
+}
+</script>
+</body>
+</html>

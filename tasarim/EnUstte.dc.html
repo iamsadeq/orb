@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Widget her zaman en üstte</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0B5563}a:hover{color:#083E49}
+button,input{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #FF6B4A;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; background: #083E49; color: #10242B; font-family: Onest, 'Segoe UI', sans-serif; font-size: 16px; line-height: 1.4">
+<nav aria-label="Widget seçenekleri" style="display: flex; gap: 8px; padding: 12px 16px 0">
+<a href="Main.dc.html" style="flex: 1 1 0; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #12586A; color: #FFFFFF; font-weight: 600; text-decoration: none">Sabit</a>
+<a href="EnUstte.dc.html" aria-current="page" style="flex: 1 1 0; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #FFFFFF; color: #083E49; font-weight: 600; text-decoration: none">Üstte</a>
+<a href="Serit.dc.html" style="flex: 1 1 0; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #12586A; color: #FFFFFF; font-weight: 600; text-decoration: none">Şerit</a>
+</nav>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px">
+<p style="margin: 0; color: #FFFFFF; text-wrap: pretty">Her zaman en üstte. Pencere açınca widget önde kalır.</p>
+<button type="button" onClick="{{ pencereDegis }}" style="flex: none; min-width: 124px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #FF6B4A; color: #10242B; font-weight: 600; cursor: pointer">{{ pencereYazi }}</button>
+</div>
+<div style="position: relative; flex: 1 0 500px; overflow: hidden; background: #CDE7E8">
+<svg aria-hidden="true" viewBox="0 0 1280 760" preserveAspectRatio="xMidYMax slice" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<circle cx="470" cy="380" r="150" fill="#FF6B4A"></circle>
+<path d="M0 470 C160 380 300 400 440 460 C600 530 760 380 920 400 C1080 420 1180 480 1280 440 L1280 760 L0 760 Z" fill="#6FB3BA"></path>
+<path d="M0 560 C200 480 360 560 560 550 C760 540 880 480 1040 510 C1160 530 1220 570 1280 550 L1280 760 L0 760 Z" fill="#2B7F8C"></path>
+<path d="M0 660 C220 600 420 660 660 640 C900 620 1060 610 1280 660 L1280 760 L0 760 Z" fill="#0B5563"></path>
+</svg>
+<section aria-label="Bugün widget'ı" style="position: absolute; z-index: 3; top: 20px; right: clamp(16px, 3vw, 40px); width: min(320px, calc(100% - 32px)); box-sizing: border-box; background: #FFFFFF; border-radius: 14px; overflow: hidden; box-shadow: 0 12px 28px rgba(8, 62, 73, 0.28)">
+<header style="background: #0B5563; color: #FFFFFF; padding: 4px 6px 4px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<h1 style="margin: 0; font-size: 22px; line-height: 1.1; font-weight: 800">Bugün</h1>
+<span style="flex: 1 1 0; font-size: 14px">{{ biten }}/3 sinyal bitti</span>
+<button type="button" onClick="{{ panelDegis }}" aria-expanded="{{ panel }}" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: #FFFFFF; font-size: 15px; font-weight: 600; cursor: pointer">{{ panelYazi }}</button>
+</header>
+<sc-if value="{{ panel }}" hint-placeholder-val="{{ true }}">
+<div style="padding: 6px 8px 0; display: flex; flex-direction: column">
+<sc-for list="{{ sinyaller }}" as="s" hint-placeholder-count="3">
+<button type="button" onClick="{{ s.degistir }}" aria-pressed="{{ s.bitti }}" style="min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 6px 8px; border: 0; background: transparent; text-align: left; cursor: pointer; color: {{ s.renk }}">
+<span style="flex: none; width: 30px; height: 30px; box-sizing: border-box; border-radius: 50%; border: 3px solid {{ s.kenar }}; background: {{ s.lamba }}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="{{ s.isaret }}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 L6.6 12 L13 4.5"></path></svg></span>
+<span style="font-size: 17px; font-weight: 600; line-height: 1.25; text-decoration: {{ s.cizgi }}">{{ s.ad }}</span>
+</button>
+</sc-for>
+</div>
+<div style="margin: 6px 16px 0; border-top: 1px solid #CBDADD; padding-top: 6px; display: flex; flex-direction: column">
+<sc-for list="{{ isler }}" as="i" hint-placeholder-count="2">
+<button type="button" onClick="{{ i.degistir }}" aria-pressed="{{ i.bitti }}" style="min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; color: {{ i.renk }}">
+<span style="flex: none; width: 20px; height: 20px; margin: 0 5px; box-sizing: border-box; border-radius: 5px; border: 2px solid #0B5563; background: {{ i.kutu }}"></span>
+<span style="font-size: 15px; text-decoration: {{ i.cizgi }}">{{ i.ad }}</span>
+</button>
+</sc-for>
+</div>
+<div style="padding: 8px 16px 14px; display: flex; gap: 8px">
+<input id="yeni-is" aria-label="Yeni iş" placeholder="Yeni iş yaz" value="{{ taslak }}" onChange="{{ yaz }}" onKeyDown="{{ enter }}" style="flex: 1 1 0; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #7C979D; border-radius: 8px; background: #FFFFFF; color: #10242B; font-size: 16px">
+<button type="button" onClick="{{ ekle }}" style="min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: #0B5563; color: #FFFFFF; font-weight: 600; cursor: pointer">Ekle</button>
+</div>
+<footer style="background: #E3F0F1; padding: 4px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px">
+<span>Ekran: 5 sa 35 dk</span>
+<a href="GunSonu.dc.html" style="min-height: 44px; display: flex; align-items: center; color: #083E49; font-weight: 600">Günü bitir</a>
+</footer>
+</sc-if>
+</section>
+<sc-if value="{{ pencere }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Örnek pencere" style="position: absolute; z-index: 2; top: 44px; bottom: 28px; left: 5%; right: clamp(24px, 11%, 180px); background: #FFFFFF; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 18px 40px rgba(8, 62, 73, 0.35)">
+<header style="background: #10242B; color: #FFFFFF; padding: 0 6px 0 16px; min-height: 48px; display: flex; justify-content: space-between; align-items: center">
+<span style="font-weight: 600">Tarayıcı</span>
+<button type="button" aria-label="Pencereyi kapat" onClick="{{ pencereDegis }}" style="width: 44px; height: 44px; border: 0; background: transparent; color: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3 L13 13 M13 3 L3 13"></path></svg></button>
+</header>
+<div style="padding: clamp(20px, 4vw, 48px); max-width: 440px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 26px; line-height: 1.15; font-weight: 800">Widget önde kalır</h2>
+<p style="margin: 0; text-wrap: pretty">Pencerenin bir kısmını kapatır. Küçült deyince tek satıra iner.</p>
+</div>
+</section>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      pencere: false,
+      panel: true,
+      taslak: '',
+      sinyaller: [
+        { ad: 'Video kurgusunu bitir', bitti: true },
+        { ad: 'Sınav notlarını çalış', bitti: false },
+        { ad: 'Haftalık gönderileri planla', bitti: false }
+      ],
+      isler: [
+        { ad: 'Yedek al', bitti: false },
+        { ad: 'Maillere cevap yaz', bitti: false }
+      ]
+    };
+  }
+  cevir(liste, n) {
+    this.setState((st) => ({ [liste]: st[liste].map((x, k) => (k === n ? { ...x, bitti: !x.bitti } : x)) }));
+  }
+  ekleIs() {
+    const ad = this.state.taslak.trim();
+    if (!ad) return;
+    this.setState((st) => ({ isler: [...st.isler.slice(-2), { ad, bitti: false }], taslak: '' }));
+  }
+  renderVals() {
+    const st = this.state;
+    return {
+      sinyaller: st.sinyaller.map((x, n) => ({
+        ...x,
+        degistir: () => this.cevir('sinyaller', n),
+        renk: x.bitti ? '#4A6168' : '#10242B',
+        cizgi: x.bitti ? 'line-through' : 'none',
+        lamba: x.bitti ? '#FF6B4A' : '#FFFFFF',
+        kenar: x.bitti ? '#FF6B4A' : '#0B5563',
+        isaret: x.bitti ? '#10242B' : 'transparent'
+      })),
+      isler: st.isler.map((x, n) => ({
+        ...x,
+        degistir: () => this.cevir('isler', n),
+        renk: x.bitti ? '#4A6168' : '#10242B',
+        cizgi: x.bitti ? 'line-through' : 'none',
+        kutu: x.bitti ? '#0B5563' : '#FFFFFF'
+      })),
+      biten: st.sinyaller.filter((x) => x.bitti).length,
+      taslak: st.taslak,
+      yaz: (e) => this.setState({ taslak: e.target.value }),
+      enter: (e) => { if (e.key === 'Enter') this.ekleIs(); },
+      ekle: () => this.ekleIs(),
+      pencere: st.pencere,
+      pencereDegis: () => this.setState((s) => ({ pencere: !s.pencere })),
+      pencereYazi: st.pencere ? 'Kapat' : 'Pencere aç',
+      panel: st.panel,
+      panelDegis: () => this.setState((s) => ({ panel: !s.panel })),
+      panelYazi: st.panel ? 'Küçült' : 'Büyüt'
+    };
+  }
+}
+</script>
+</body>
+</html>

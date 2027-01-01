@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kişisel dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0B5563}a:hover{color:#083E49}
+button,input{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #FF6B4A;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; display: flex; flex-wrap: wrap; background: #FFFFFF; color: #10242B; font-family: Onest, 'Segoe UI', sans-serif; font-size: 16px; line-height: 1.4">
+<nav aria-label="Bölümler" style="flex: 1 1 200px; box-sizing: border-box; background: #083E49; padding: 20px 12px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px">
+<a href="#sinyaller" style="flex: 1 1 150px; min-height: 44px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; border-radius: 8px; background: #12586A; color: #FFFFFF; font-weight: 600; text-decoration: none">Bugün</a>
+<a href="#ekran" style="flex: 1 1 150px; min-height: 44px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; border-radius: 8px; color: #FFFFFF; font-weight: 600; text-decoration: none">Ekran süresi</a>
+<a href="#isler" style="flex: 1 1 150px; min-height: 44px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; border-radius: 8px; color: #FFFFFF; font-weight: 600; text-decoration: none">Yapılacaklar</a>
+<a href="#aliskanlik" style="flex: 1 1 150px; min-height: 44px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; border-radius: 8px; color: #FFFFFF; font-weight: 600; text-decoration: none">Alışkanlıklar</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: clamp(16px, 3vw, 40px); display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-wrap: wrap; gap: 32px">
+<section id="sinyaller" style="flex: 3 1 300px; min-width: 0; box-sizing: border-box; background: #0B5563; color: #FFFFFF; border-radius: 14px; padding: clamp(18px, 2.4vw, 28px); display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-size: 34px; line-height: 1.05; font-weight: 800">31 Aralık Perşembe</h1>
+<p style="margin: 0 0 6px">{{ biten }}/3 sinyal bitti</p>
+<sc-for list="{{ sinyaller }}" as="s" hint-placeholder-count="3">
+<button type="button" onClick="{{ s.degistir }}" aria-pressed="{{ s.bitti }}" style="min-height: 60px; display: flex; align-items: center; gap: 16px; padding: 0; border: 0; background: transparent; color: #FFFFFF; text-align: left; cursor: pointer">
+<span style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 50%; border: 3px solid {{ s.kenar }}; background: {{ s.lamba }}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="{{ s.isaret }}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 L6.6 12 L13 4.5"></path></svg></span>
+<span style="font-size: 20px; line-height: 1.2; font-weight: 600; text-decoration: {{ s.cizgi }}">{{ s.ad }}</span>
+</button>
+</sc-for>
+</section>
+<section id="aliskanlik" style="flex: 2 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 24px; line-height: 1.1; font-weight: 800">Alışkanlıklar</h2>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; font-size: 14px">
+<span>Cum</span><span>Cmt</span><span>Paz</span><span>Pzt</span><span>Sal</span><span>Çar</span><span style="font-weight: 800">Per</span>
+</div>
+<sc-for list="{{ aliskanliklar }}" as="a" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-weight: 600; font-size: 15px">{{ a.ad }}</span>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ a.gunler }}" as="g" hint-placeholder-count="7">
+<button type="button" onClick="{{ g.degistir }}" aria-pressed="{{ g.bitti }}" aria-label="{{ g.etiket }}" style="min-height: 40px; border-radius: 6px; border: 1px solid {{ g.kenar }}; background: {{ g.zemin }}; cursor: pointer"></button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</section>
+</div>
+<section id="ekran" style="display: flex; flex-direction: column; gap: 18px; border-top: 2px solid #10242B; padding-top: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px">
+<h2 style="margin: 0; font-size: 24px; line-height: 1.1; font-weight: 800">Ekran süresi: 5 sa 35 dk aktif</h2>
+<span>50 dk boşta</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 28px 48px">
+<div style="flex: 3 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{ uygulamalar }}" as="u" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 600">{{ u.ad }}</span><span>{{ u.sure }}</span></div>
+<div style="height: 12px; border-radius: 6px; background: #E3F0F1"><div style="height: 12px; border-radius: 6px; background: #0B5563; width: {{ u.oran }}"></div></div>
+</div>
+</sc-for>
+</div>
+<div style="flex: 2 1 300px; min-width: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end">
+<sc-for list="{{ hafta }}" as="h" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 14px">
+<span style="font-weight: 600">{{ h.sure }}</span>
+<div style="width: 100%; border-radius: 6px 6px 0 0; background: {{ h.renk }}; height: {{ h.boy }}"></div>
+<span>{{ h.gun }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+<section id="isler" style="display: flex; flex-direction: column; gap: 16px; border-top: 2px solid #10242B; padding-top: 20px">
+<h2 style="margin: 0; font-size: 24px; line-height: 1.1; font-weight: 800">Yapılacaklar</h2>
+<div style="display: flex; gap: 8px; max-width: 560px">
+<input id="not" aria-label="Yeni iş" placeholder="Yeni iş yaz" value="{{ taslak }}" onChange="{{ yaz }}" onKeyDown="{{ enter }}" style="flex: 1 1 0; min-width: 0; min-height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid #7C979D; border-radius: 8px; background: #FFFFFF; color: #10242B; font-size: 16px">
+<button type="button" onClick="{{ ekle }}" style="min-height: 48px; padding: 0 20px; border: 0; border-radius: 8px; background: #0B5563; color: #FFFFFF; font-weight: 600; cursor: pointer">Ekle</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 24px">
+<sc-for list="{{ sutunlar }}" as="k" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 17px; font-weight: 600">{{ k.ad }}</h3>
+<sc-for list="{{ k.kartlar }}" as="c" hint-placeholder-count="2">
+<div style="background: #E3F0F1; border-radius: 8px; padding: 4px 4px 4px 14px; min-height: 52px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span>{{ c.ad }}</span>
+<button type="button" onClick="{{ c.tasi }}" style="flex: none; min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: #083E49; font-size: 14px; font-weight: 600; text-decoration: underline; cursor: pointer">{{ c.eylem }}</button>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</section>
+<p style="margin: 0; font-size: 14px; color: #4A6168">Buradaki işler ve süreler örnek.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      taslak: '',
+      sinyaller: [
+        { ad: 'Video kurgusunu bitir', bitti: true },
+        { ad: 'Sınav notlarını çalış', bitti: false },
+        { ad: 'Haftalık gönderileri planla', bitti: false }
+      ],
+      aliskanliklar: [
+        { ad: 'Kitap oku', gunler: [1, 1, 0, 1, 1, 1, 1] },
+        { ad: 'Spor', gunler: [0, 1, 0, 1, 0, 1, 0] },
+        { ad: 'Su iç', gunler: [1, 1, 1, 1, 0, 1, 1] },
+        { ad: 'Erken kalk', gunler: [1, 0, 0, 1, 1, 0, 0] }
+      ],
+      isler: [
+        { ad: 'Yedek al', yer: 'Bugün' },
+        { ad: 'Maillere cevap yaz', yer: 'Bugün' },
+        { ad: 'Ödev taslağını çıkar', yer: 'Bu hafta' },
+        { ad: 'Çekim listesini hazırla', yer: 'Bu hafta' },
+        { ad: 'Yeni kitap seç', yer: 'Daha sonra' }
+      ]
+    };
+  }
+  ekleIs() {
+    const ad = this.state.taslak.trim();
+    if (!ad) return;
+    this.setState((st) => ({ isler: [...st.isler, { ad, yer: 'Bugün' }], taslak: '' }));
+  }
+  renderVals() {
+    const st = this.state;
+    const gunAdi = ['Cuma', 'Cumartesi', 'Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe'];
+    const sonraki = { 'Bugün': ['Bitti', null], 'Bu hafta': ['Bugüne al', 'Bugün'], 'Daha sonra': ['Bu haftaya al', 'Bu hafta'] };
+    return {
+      biten: st.sinyaller.filter((x) => x.bitti).length,
+      sinyaller: st.sinyaller.map((x, n) => ({
+        ...x,
+        lamba: x.bitti ? '#FF6B4A' : 'transparent',
+        kenar: x.bitti ? '#FF6B4A' : '#FFFFFF',
+        isaret: x.bitti ? '#10242B' : 'transparent',
+        cizgi: x.bitti ? 'line-through' : 'none',
+        degistir: () => this.setState((s) => ({ sinyaller: s.sinyaller.map((y, k) => (k === n ? { ...y, bitti: !y.bitti } : y)) }))
+      })),
+      aliskanliklar: st.aliskanliklar.map((a, n) => ({
+        ad: a.ad,
+        gunler: a.gunler.map((v, g) => ({
+          bitti: !!v,
+          etiket: a.ad + ', ' + gunAdi[g],
+          zemin: v ? '#FF6B4A' : '#FFFFFF',
+          kenar: v ? '#FF6B4A' : '#7C979D',
+          degistir: () => this.setState((s) => ({ aliskanliklar: s.aliskanliklar.map((y, k) => (k === n ? { ...y, gunler: y.gunler.map((w, j) => (j === g ? (w ? 0 : 1) : w)) } : y)) }))
+        }))
+      })),
+      uygulamalar: [
+        { ad: 'Chrome', sure: '2 sa 10 dk', oran: '100%' },
+        { ad: 'DaVinci Resolve', sure: '1 sa 35 dk', oran: '73%' },
+        { ad: 'VS Code', sure: '1 sa 5 dk', oran: '50%' },
+        { ad: 'WhatsApp', sure: '25 dk', oran: '19%' },
+        { ad: 'Diğer', sure: '20 dk', oran: '15%' }
+      ],
+      hafta: [['Cum', 370], ['Cmt', 200], ['Paz', 165], ['Pzt', 350], ['Sal', 425], ['Çar', 280], ['Per', 335]].map(([gun, dk], n) => ({
+        gun,
+        sure: Math.floor(dk / 60) + ':' + String(dk % 60).padStart(2, '0'),
+        boy: Math.round(dk * 0.42) + 'px',
+        renk: n === 6 ? '#FF6B4A' : '#6FB3BA'
+      })),
+      sutunlar: ['Bugün', 'Bu hafta', 'Daha sonra'].map((ad) => ({
+        ad,
+        kartlar: st.isler.map((x, i) => ({ ...x, i })).filter((x) => x.yer === ad).map((x) => ({
+          ad: x.ad,
+          eylem: sonraki[ad][0],
+          tasi: () => this.setState((s) => ({
+            isler: sonraki[ad][1] ? s.isler.map((y, k) => (k === x.i ? { ...y, yer: sonraki[ad][1] } : y)) : s.isler.filter((y, k) => k !== x.i)
+          }))
+        }))
+      })),
+      taslak: st.taslak,
+      yaz: (e) => this.setState({ taslak: e.target.value }),
+      enter: (e) => { if (e.key === 'Enter') this.ekleIs(); },
+      ekle: () => this.ekleIs()
+    };
+  }
+}
+</script>
+</body>
+</html>

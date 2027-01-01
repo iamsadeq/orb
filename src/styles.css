@@ -1,0 +1,50 @@
+:root {
+  --petrol-dark: #083e49;
+  --petrol: #0b5563;
+  --petrol-mid: #6fb3ba;
+  --petrol-light: #e3f0f1;
+  --coral: #ff6b4a;
+  --ink: #10242b;
+  --surface: #ffffff;
+
+  font-family: "Onest Variable", "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+body {
+  margin: 0;
+}
+
+.status {
+  padding: 32px;
+}
+
+.status h1 {
+  margin: 0 0 8px;
+  font-size: 34px;
+  line-height: 1.05;
+  font-weight: 800;
+  color: var(--petrol-dark);
+}
+
+.status dl {
+  margin: 24px 0 0;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 10px 20px;
+}
+
+.status dt {
+  font-weight: 600;
+}
+
+.status dd {
+  margin: 0;
+}
+
+.status .path {
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,44 @@
+# Sinyal (geçici ad)
+
+Windows için yerel, kişisel uygulama. Tek kullanıcı: ben. İçinde masaüstü widget'ı, günlük 3 sinyal, yapılacaklar, ekran süresi ve alışkanlık takibi var. Hepsi tek uygulamanın bölümleri. İleride yeni bölümler eklenecek.
+
+Ne yapılacağı ve aşamalar: `SPEC.md`. Görünüm: `tasarim/`.
+
+## Teknoloji
+
+- Tauri 2, arka taraf Rust, arayüz React + TypeScript + Vite
+- Windows API: `windows` crate'i
+- Veritabanı: SQLite, `rusqlite` (bundled). Veritabanına sadece Rust yazar. Arayüz Tauri komutlarıyla konuşur.
+- Yazı tipi: `@fontsource-variable/onest`, uygulamanın içinde gelir
+
+## Değişmez kurallar
+
+- İnternete istek yok. Hesap, bulut, telemetri, uzaktan yazı tipi yok. CSP bunu engelleyecek şekilde ayarlı kalır.
+- Ekran süresi sadece uygulamanın adını, yolunu ve süresini kaydeder. Pencere başlığı, site adresi, ekran görüntüsü ve tuş kaydı asla tutulmaz.
+- Bilgisayarı kapatırken programları zorla kapatma (`/f` kullanma). Kaydedilmemiş iş kaybolmasın.
+- Veritabanı şeması sadece numaralı migration ile değişir. Var olan veriyi silen değişiklikten önce bana sor.
+- Yeni program ya da büyük paket kurmadan önce ne olduğunu söyle ve onay al.
+
+## Çalışma şekli
+
+- Benimle Türkçe ve sade konuş, "siz" diye hitap et.
+- Arayüz metinleri Türkçe. Kod, dosya ve değişken adları İngilizce.
+- `SPEC.md` içindeki aşamaları sırayla yap. Bir aşamanın testleri geçmeden sonrakine başlama.
+- Her aşamanın sonunda dur. Benim bilgisayarda deneyeceğim adımları kısa liste olarak ver ve cevabımı bekle.
+- Her aşama bitince git commit at.
+- Emin olmadığın Windows davranışını tahmin etme. Küçük bir denemeyle bu bilgisayarda doğrula.
+- Yeni bölüm eklerken var olan bölümlere dokunma. Her bölümün kendi klasörü, kendi komutları ve kendi migration'ı olur.
+
+## Komutlar
+
+Hepsi bu klasörde çalışır.
+
+- Geliştirme: `npm run dev`
+- Rust testleri: `npm test`
+- Arayüz tip kontrolü: `npm run typecheck`
+- Rust denetimi (`src-tauri` içinde): `cargo clippy --all-targets -- -D warnings`
+- Gerçek sürümü derleme: `npm run build:app`, çıktı `src-tauri/target/release/sinyal.exe`. Derlemeden önce tepsiden "Çıkış" de, çalışan dosyanın üstüne yazılamaz.
+
+Geliştirme sürümü `%APPDATA%\local.sinyal.dev`, gerçek sürüm `%APPDATA%\local.sinyal` klasörünü kullanır. Windows ile sadece gerçek sürüm başlar.
+
+Uygulamayı Claude'un kendi kabuğundan değil, Terminal panelinden çalıştır. Claude uygulamasının kabuğu `%APPDATA%` ve kayıt defterinin ayrı bir kopyasını görebilir.
