@@ -1,5 +1,7 @@
+/* Like the other windows of this Windows, whatever the language. */
 .title-bar {
   display: flex;
+  direction: ltr;
   align-items: center;
   box-sizing: border-box;
   height: 46px;

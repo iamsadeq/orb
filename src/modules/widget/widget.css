@@ -17,6 +17,12 @@ body:has(.widget) {
   align-items: flex-start;
   gap: 8px;
   width: max-content;
+  /* It hangs on the right edge of the screen in every language. */
+  direction: ltr;
+}
+
+[dir="rtl"] .card {
+  direction: rtl;
 }
 
 .card,
@@ -62,13 +68,13 @@ body:has(.widget) {
   flex: 1;
   font-size: 14px;
   color: var(--ink-2);
-  text-align: right;
+  text-align: end;
   white-space: nowrap;
   cursor: default;
 }
 
 [data-mode="top"] .detail {
-  text-align: left;
+  text-align: start;
 }
 
 .card .test {
@@ -81,7 +87,8 @@ body:has(.widget) {
 
 .card .text-button {
   height: 32px;
-  margin: -4px -10px -4px 0;
+  margin-block: -4px;
+  margin-inline: 0 -10px;
   padding: 0 10px;
   border-radius: 16px;
   font-size: 14px;
@@ -102,6 +109,11 @@ body:has(.widget) {
   list-style: none;
 }
 
+.card .day-notes {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
 .signals {
   display: flex;
   align-items: flex-start;
@@ -109,7 +121,8 @@ body:has(.widget) {
 }
 
 .signals .icon-button {
-  margin: 8px -8px 0 0;
+  margin-block: 8px 0;
+  margin-inline: 0 -8px;
 }
 
 .item,
@@ -119,12 +132,12 @@ body:has(.widget) {
   gap: 12px;
   width: 100%;
   min-height: 48px;
-  margin-left: -8px;
+  margin-inline-start: -8px;
   padding: 6px 8px;
   border-radius: 14px;
   font-size: 17px;
   line-height: 1.25;
-  text-align: left;
+  text-align: start;
   background: none;
 }
 
@@ -181,8 +194,8 @@ body:has(.widget) {
 }
 
 .tasks .item {
-  margin-left: 0;
-  padding-left: 0;
+  margin-inline-start: 0;
+  padding-inline-start: 0;
   min-height: 40px;
   font-size: 15px;
   font-weight: 400;
@@ -230,7 +243,7 @@ body:has(.widget) {
 }
 
 .card footer .text-button {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--ink);
 }
 

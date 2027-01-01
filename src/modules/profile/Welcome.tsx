@@ -3,13 +3,14 @@ import { Choices } from "../../core/DayScreen";
 import { Orb } from "../../core/Orb";
 import { TitleBar } from "../../core/TitleBar";
 import { useAction } from "../../core/backend";
+import { LANGUAGES, t, type Language } from "../../core/i18n";
 import { play } from "../../core/sound";
-import { NAME_LENGTH, ProfileContext, THEMES, withName } from "./profile";
+import { NAME_LENGTH, ProfileContext, themes, withName } from "./profile";
 import "./welcome.css";
 
 /** The first time Orb opens. Every answer lights an arc, like a signal does. */
 export function Welcome() {
-  const { theme } = useContext(ProfileContext);
+  const { theme, language } = useContext(ProfileContext);
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const { run, error } = useAction();
@@ -17,69 +18,90 @@ export function Welcome() {
 
   const next = (event?: FormEvent) => {
     event?.preventDefault();
-    play(step === 1 ? "signal" : "done");
+    play(step === 2 ? "signal" : "done");
     setStep(step + 1);
+  };
+  const choose = async (language: Language) => {
+    if (await run("profile_set_language", { language })) next();
   };
 
   return (
     <div className="welcome">
       <TitleBar />
       <main>
-        <Orb done={[step > 0, step > 1, step > 1]} />
+        <Orb done={[step > 0, step > 1, step > 2]} />
         {step === 0 && (
-          <form onSubmit={next}>
-            <h1>Hello. What should I call you?</h1>
-            <p>Orb uses your name to greet you. It stays on this computer.</p>
+          <form key="language" onSubmit={(event) => event.preventDefault()}>
+            <h1>{t.welcome.language}</h1>
+            <p>{t.welcome.languageHint}</p>
+            <div className="languages">
+              {LANGUAGES.map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  className="secondary"
+                  lang={value}
+                  autoFocus={value === language}
+                  onClick={() => void choose(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </form>
+        )}
+        {step === 1 && (
+          <form key="name" onSubmit={next}>
+            <h1>{t.welcome.name}</h1>
+            <p>{t.welcome.nameHint}</p>
             <input
               autoFocus
-              aria-label="Your name"
-              placeholder="Your name"
+              aria-label={t.welcome.yourName}
+              placeholder={t.welcome.yourName}
               maxLength={NAME_LENGTH}
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
             <div className="welcome-buttons">
               <button className="primary" disabled={!called}>
-                Continue
+                {t.next}
               </button>
               <button type="button" className="secondary" onClick={() => (setName(""), next())}>
-                Skip
-              </button>
-            </div>
-          </form>
-        )}
-        {step === 1 && (
-          <form onSubmit={next}>
-            <h1>{called ? `Nice to meet you, ${called}.` : "Nice to meet you."} Light or dark?</h1>
-            <p>You can change it in the settings at any time.</p>
-            <Choices
-              name="theme"
-              options={THEMES}
-              value={theme}
-              onChange={(theme) => void run("profile_set_theme", { theme })}
-            />
-            <div className="welcome-buttons">
-              <button className="primary" autoFocus>
-                Continue
+                {t.welcome.skip}
               </button>
             </div>
           </form>
         )}
         {step === 2 && (
+          <form key="theme" onSubmit={next}>
+            <h1>{t.welcome.theme(called)}</h1>
+            <p>{t.welcome.themeHint}</p>
+            <Choices
+              name="theme"
+              options={themes()}
+              value={theme}
+              onChange={(theme) => void run("profile_set_theme", { theme })}
+            />
+            <div className="welcome-buttons">
+              <button className="primary" autoFocus>
+                {t.next}
+              </button>
+            </div>
+          </form>
+        )}
+        {step === 3 && (
           <form
+            key="ready"
             onSubmit={(event) => {
               event.preventDefault();
               void run("profile_set_name", { name });
             }}
           >
-            <h1>{withName("You are ready", called)}</h1>
-            <p>
-              Choose three signals every day: the three things you want to finish. Each one you
-              finish lights an arc, just like now.
-            </p>
+            <h1>{withName(t.welcome.ready, called)}</h1>
+            <p>{t.welcome.readyHint}</p>
             <div className="welcome-buttons">
               <button className="primary" autoFocus>
-                Start
+                {t.welcome.start}
               </button>
             </div>
           </form>

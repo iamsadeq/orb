@@ -76,6 +76,34 @@ pub fn tasks_add(
     Ok(())
 }
 
+/// The task becomes one of today's signals. Returns the signal, or nothing if
+/// the day already has as many as the settings allow.
+#[tauri::command]
+pub fn tasks_to_signal(app: AppHandle, db: State<'_, Db>, id: i64) -> Result<Option<i64>, String> {
+    let signal = db.with(|conn| {
+        let day = clock::today(conn)?;
+        store::to_signal(conn, &day, id)
+    })?;
+    events::data_changed(&app);
+    Ok(signal)
+}
+
+/// The way back: the signal becomes `task` again, or a new task for today.
+#[tauri::command]
+pub fn tasks_from_signal(
+    app: AppHandle,
+    db: State<'_, Db>,
+    signal: i64,
+    task: Option<i64>,
+) -> Result<(), String> {
+    db.with(|conn| {
+        let day = clock::today(conn)?;
+        store::from_signal(conn, &day, signal, task)
+    })?;
+    events::data_changed(&app);
+    Ok(())
+}
+
 #[tauri::command]
 pub fn tasks_set_minutes(
     app: AppHandle,
@@ -84,7 +112,7 @@ pub fn tasks_set_minutes(
     minutes: Option<i64>,
 ) -> Result<(), String> {
     if minutes.is_some_and(|minutes| !(1..=store::MAX_MINUTES).contains(&minutes)) {
-        return Err("A task can take between 1 minute and 12 hours.".to_owned());
+        return Err("task_minutes".to_owned());
     }
     db.with(|conn| store::set_minutes(conn, id, minutes))?;
     events::data_changed(&app);

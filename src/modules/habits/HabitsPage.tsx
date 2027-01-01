@@ -5,7 +5,16 @@ import { Icon, IconButton } from "../../core/Icon";
 import { PageHead } from "../../core/PageHead";
 import { tip } from "../../core/Tooltip";
 import { useUndo } from "../../core/Undo";
-import { addDays, dayName, useAction, useBackend } from "../../core/backend";
+import { useAction, useBackend } from "../../core/backend";
+import {
+  addDays,
+  dayName,
+  monthName,
+  monthYear,
+  numbersOf,
+  weekOf,
+} from "../../core/dates";
+import { isRightToLeft, t } from "../../core/i18n";
 import { HabitIcon, IconPicker } from "./HabitIcon";
 import { Streak } from "./Streak";
 import type { AllHabits, Habit } from "./types";
@@ -15,6 +24,7 @@ import "./habits-page.css";
 const NAME_LENGTH = 40;
 /** A tile and the gap after it, in pixels. */
 const TILE = 17;
+const LETTER = 7;
 const MOST_WEEKS = 53;
 
 /** Every habit with its streak and a map of the past months. */
@@ -29,31 +39,29 @@ export function HabitsPage() {
 
   const { today, habits, archived } = data;
   const done = habits.filter(({ days }) => days.includes(today)).length;
-  // Weeks start on Monday, and the last one is the current one.
-  const weekday = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7;
-  const first = addDays(today, -weekday - (weeks - 1) * 7);
+  // The last week is the current one.
+  const first = addDays(weekOf(today), -(weeks - 1) * 7);
   const days = Array.from({ length: weeks * 7 }, (_, index) => addDays(first, index));
 
   const archive = async (id: number, name: string) => {
     if (await run("habits_set_archived", { id, archived: true }))
-      offer(`"${name}" archived`, () => void run("habits_set_archived", { id, archived: false }));
+      offer(t.habits.archived(name), () => void run("habits_set_archived", { id, archived: false }));
   };
 
   return (
     <div className="habits-page">
       <PageHead
-        title="Habits"
-        detail={habits.length > 0 && `${done} of ${habits.length} done today`}
+        title={t.habits.title}
+        detail={habits.length > 0 && t.habits.progress(done, habits.length)}
       >
         <button className="secondary button" onClick={() => setAdding(true)}>
           <Icon name="plus" />
-          New habit
+          {t.habits.fresh}
         </button>
       </PageHead>
       {habits.length === 0 && !adding && (
-        <Empty picture="habits" title="Which habits do you want to keep up?">
-          Start with one or two small ones. Every day you do them gets a tile and adds to your
-          streak.
+        <Empty picture="habits" title={t.habits.emptyTitle}>
+          {t.habits.emptyText}
         </Empty>
       )}
       <div
@@ -78,7 +86,7 @@ export function HabitsPage() {
         <div className="new-habit">
           <EditText
             text=""
-            label="New habit"
+            label={t.habits.fresh}
             maxLength={NAME_LENGTH}
             onDone={(name) => {
               setAdding(false);
@@ -89,16 +97,16 @@ export function HabitsPage() {
       )}
       {archived.length > 0 && (
         <details>
-          <summary>Archived ({archived.length})</summary>
+          <summary>{t.habits.archive(archived.length)}</summary>
           <ul>
             {archived.map(({ id, name }) => (
               <li key={id}>
-                <span>{name}</span>
+                <bdi>{name}</bdi>
                 <button
                   className="text-button"
                   onClick={() => void run("habits_set_archived", { id, archived: false })}
                 >
-                  Bring back
+                  {t.habits.bringBack}
                 </button>
               </li>
             ))}
@@ -129,15 +137,16 @@ function useWeeks() {
 
 /** The name of a month stands over the first week that begins in it. */
 function Months({ days }: { days: string[] }) {
-  const mondays = days.filter((_, index) => index % 7 === 0);
-  const starts = mondays
+  const firsts = days.filter((_, index) => index % 7 === 0);
+  const months = firsts.map((day) => numbersOf(day).month);
+  const starts = firsts
     .map((day, week) => ({ day, week }))
-    .filter(({ day, week }) => day.slice(0, 7) !== mondays[week - 1]?.slice(0, 7));
+    .filter(({ week }) => months[week] !== months[week - 1]);
   return starts.map(({ day, week }, index) => {
     // No room next to the following name, or before the end.
-    const room = (starts[index + 1]?.week ?? mondays.length + 1) - week;
-    if (room < 2) return null;
-    const name = new Date(`${day}T00:00:00`).toLocaleDateString("en-US", { month: "short" });
+    const room = (starts[index + 1]?.week ?? firsts.length + 1) - week;
+    const name = monthName(day, "short");
+    if (room * TILE < (name.length + 1) * LETTER) return null;
     return (
       <span key={day} style={{ gridColumn: week + 1 }}>
         {name}
@@ -161,7 +170,8 @@ function Row({ habit: { id, name, icon, days: logged }, days, today, run, onArch
   const set = (day: string) => void run("habits_set_done", { id, day, done: !done.has(day) });
 
   const walk = (event: KeyboardEvent) => {
-    const step = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[event.key];
+    const week = isRightToLeft() ? -7 : 7;
+    const step = { ArrowLeft: -week, ArrowRight: week, ArrowUp: -1, ArrowDown: 1 }[event.key];
     const from = event.target instanceof HTMLElement && event.target.dataset.day;
     if (!step || !from) return;
     event.preventDefault();
@@ -173,7 +183,7 @@ function Row({ habit: { id, name, icon, days: logged }, days, today, run, onArch
       <button
         className="today"
         aria-pressed={done.has(today)}
-        aria-label={`${name}, today`}
+        aria-label={t.habits.today(name)}
         onClick={() => set(today)}
       >
         <span className="habit-mark">
@@ -184,7 +194,7 @@ function Row({ habit: { id, name, icon, days: logged }, days, today, run, onArch
         {editing ? (
           <EditText
             text={name}
-            label="Habit name"
+            label={t.habits.name}
             maxLength={NAME_LENGTH}
             onDone={(text) => {
               setEditing(false);
@@ -193,7 +203,9 @@ function Row({ habit: { id, name, icon, days: logged }, days, today, run, onArch
           />
         ) : (
           <>
-            <strong title={name}>{name}</strong>
+            <strong title={name}>
+              <bdi>{name}</bdi>
+            </strong>
             <span className="numbers">
               <Streak days={done} today={today} />
               {count(logged, today)}
@@ -204,8 +216,8 @@ function Row({ habit: { id, name, icon, days: logged }, days, today, run, onArch
                 name={name}
                 onChange={(icon) => void run("habits_set_icon", { id, icon })}
               />
-              <IconButton icon="edit" label={`Rename ${name}`} onClick={() => setEditing(true)} />
-              <IconButton icon="archive" label={`Archive ${name}`} onClick={onArchive} />
+              <IconButton icon="edit" label={t.habits.rename(name)} onClick={() => setEditing(true)} />
+              <IconButton icon="archive" label={t.habits.toArchive(name)} onClick={onArchive} />
             </span>
           </>
         )}
@@ -220,9 +232,9 @@ function Row({ habit: { id, name, icon, days: logged }, days, today, run, onArch
               tabIndex={day === today ? 0 : -1}
               className={day === today ? "now" : undefined}
               aria-pressed={done.has(day)}
-              aria-label={`${name}, ${dayName(day)}`}
+              aria-label={`${name}${t.comma}${dayName(day)}`}
               onClick={() => set(day)}
-              {...tip(dayName(day), done.has(day) ? "Done" : "Not done")}
+              {...tip(dayName(day), done.has(day) ? t.done : t.notDone)}
             />
           ))}
       </div>
@@ -233,11 +245,7 @@ function Row({ habit: { id, name, icon, days: logged }, days, today, run, onArch
 /** "204 days since April" */
 function count(logged: string[], today: string) {
   const first = logged[0];
-  if (!first) return "Not done yet";
+  if (!first) return t.habits.never;
   const isLongAgo = first < addDays(today, -330);
-  const since = new Date(`${first}T00:00:00`).toLocaleDateString("en-US", {
-    month: "long",
-    ...(isLongAgo && { year: "numeric" }),
-  });
-  return `${logged.length} ${logged.length === 1 ? "day" : "days"} since ${since}`;
+  return t.habits.since(logged.length, isLongAgo ? monthYear(first) : monthName(first));
 }

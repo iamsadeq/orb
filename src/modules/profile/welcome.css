@@ -59,6 +59,22 @@
   width: 420px;
 }
 
+.languages {
+  display: grid;
+  grid-template-columns: repeat(2, 200px);
+  gap: 10px;
+}
+
+.languages button {
+  height: 56px;
+  border-radius: 28px;
+  font-size: 17px;
+}
+
+.languages button:focus-visible {
+  border-color: var(--lavender);
+}
+
 .welcome-buttons {
   display: flex;
   gap: 10px;

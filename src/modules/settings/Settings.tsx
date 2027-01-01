@@ -2,8 +2,21 @@ import { useContext, useEffect, useState, type ReactNode } from "react";
 import { Choices } from "../../core/DayScreen";
 import { PageHead } from "../../core/PageHead";
 import { useAction, useBackend } from "../../core/backend";
+import {
+  calendar,
+  clock,
+  dayAndTime,
+  fullDate,
+  minutesOf,
+  weekdayName,
+  weekdayOf,
+} from "../../core/dates";
+import { Icon } from "../../core/Icon";
+import { LANGUAGES, t } from "../../core/i18n";
 import { play, setSounds } from "../../core/sound";
-import { NAME_LENGTH, ProfileContext, THEMES } from "../profile/profile";
+import { SetButtons, useOptions } from "../calendar/options";
+import { NAME_LENGTH, ProfileContext, themes } from "../profile/profile";
+import { LIMITS, type DayState } from "../signals/types";
 import "./settings.css";
 
 type Preferences = {
@@ -18,130 +31,199 @@ type Preferences = {
   backups: { name: string; time: string }[];
 };
 
-const WIDGETS = [
-  { value: "desktop", label: "Desktop" },
-  { value: "top", label: "On top" },
-  { value: "strip", label: "Edge strip" },
-] as const;
-const ON_OFF = [
-  { value: "on", label: "On" },
-  { value: "off", label: "Off" },
-] as const;
+const onOff = (): { value: "on" | "off"; label: string }[] => [
+  { value: "on", label: t.on },
+  { value: "off", label: t.off },
+];
+/** A Saturday, a Sunday and a Monday. Weeks begin with one of them. */
+const WEEK_STARTS = ["2027-01-02", "2027-01-03", "2027-01-04"];
+const CALENDARS = ["gregory", "persian", "islamic-umalqura"] as const;
 
 export function Settings() {
   const { data, error: readError } = useBackend<Preferences>("preferences");
+  const { data: day } = useBackend<DayState>("signals_today");
   const { run, error: actionError } = useAction();
-  const { name, theme, sounds } = useContext(ProfileContext);
-  const error = actionError ?? readError;
-  if (!data) return error ? <p role="alert">{error}</p> : null;
+  const { change, error: calendarError } = useOptions();
+  const { name, theme, sounds, language } = useContext(ProfileContext);
+  const error = actionError ?? calendarError ?? readError;
+  if (!data || !day) return error ? <p role="alert">{error}</p> : null;
 
+  const s = t.settings;
   const remind = (enabled: boolean, from: number) =>
     run("preferences_set_reminder", { enabled, from });
 
   return (
     <div className="settings">
-      <PageHead title="Settings" />
+      <PageHead title={t.pages.settings} />
       {error && <p role="alert">{error}</p>}
-      <Row title="Your name" text="Orb greets you with it.">
-        <Name name={name ?? ""} onChange={(name) => run("profile_set_name", { name })} />
-      </Row>
-      <Row title="Look" text="Light, dark, or whatever Windows uses.">
-        <Choices
-          name="theme"
-          options={THEMES}
-          value={theme}
-          onChange={(theme) => void run("profile_set_theme", { theme })}
-        />
-      </Row>
-      <Row title="Sounds" text="When you add or finish something, and when the focus time is over.">
-        <Choices
-          name="sounds"
-          options={ON_OFF}
-          value={sounds ? "on" : "off"}
-          onChange={(value) => {
-            const enabled = value === "on";
-            void run("profile_set_sounds", { enabled });
-            setSounds(enabled);
-            play("done");
-          }}
-        />
-      </Row>
-      <Row title="Widget" text="On the desktop, in front of every window, or a strip on the right edge.">
-        <Choices
-          name="widget"
-          options={WIDGETS}
-          value={data.widget}
-          onChange={(mode) => void run("preferences_set_widget", { mode })}
-        />
-      </Row>
-      <Row title="New day starts at" text="Anything you do before this time still belongs to the day before.">
-        <Time
-          label="New day starts at"
-          minutes={data.dayStart}
-          onChange={(minutes) => run("preferences_set_day_start", { minutes })}
-        />
-      </Row>
-      <Row
-        title="Remind before shutdown"
-        text="If the day is not ended yet, Windows asks before it shuts down. You can always shut down anyway."
-      >
-        <Choices
-          name="remind"
-          options={ON_OFF}
-          value={data.remind ? "on" : "off"}
-          onChange={(value) => void remind(value === "on", data.remindFrom)}
-        />
-        {data.remind && (
-          <label className="from">
-            From
-            <Time
-              label="Remind from"
-              minutes={data.remindFrom}
-              onChange={(minutes) => remind(true, minutes)}
-            />
-          </label>
-        )}
-      </Row>
-      <Row
-        title="Start with Windows"
-        text={
-          data.canAutostart
-            ? "Orb waits in the tray after you sign in."
-            : "The test version never starts with Windows."
-        }
-      >
-        {data.canAutostart && (
+      <Group title={s.groups.you}>
+        <Row title={s.name} text={s.nameHint}>
+          <Name name={name ?? ""} onChange={(name) => run("profile_set_name", { name })} />
+        </Row>
+        <Row title={s.language} text={s.languageHint}>
           <Choices
-            name="autostart"
-            options={ON_OFF}
-            value={data.autostart ? "on" : "off"}
-            onChange={(value) => void run("preferences_set_autostart", { enabled: value === "on" })}
+            name="language"
+            options={LANGUAGES}
+            value={language}
+            onChange={(language) => void run("profile_set_language", { language })}
           />
-        )}
-      </Row>
-      <Backups
-        backups={data.backups}
-        onRestore={(name) => run("preferences_restore", { name })}
-      />
-      <Row title="Your data" text={data.dataDir}>
-        <button className="secondary" onClick={() => void run("preferences_open_folder")}>
-          Open folder
-        </button>
-      </Row>
-      <p className="hint">Orb {data.version}. Everything stays on this computer. Icons by Phosphor.</p>
+        </Row>
+        <Row title={s.look} text={s.lookHint}>
+          <Choices
+            name="theme"
+            options={themes()}
+            value={theme}
+            onChange={(theme) => void run("profile_set_theme", { theme })}
+          />
+        </Row>
+        <Row title={s.sounds} text={s.soundsHint}>
+          <Choices
+            name="sounds"
+            options={onOff()}
+            value={sounds ? "on" : "off"}
+            onChange={(value) => {
+              const enabled = value === "on";
+              void run("profile_set_sounds", { enabled });
+              setSounds(enabled);
+              play("done");
+            }}
+          />
+        </Row>
+      </Group>
+      <Group title={s.groups.day}>
+        <Row title={s.limit} text={s.limitHint}>
+          <div className="numbers">
+            <Choices
+              name="limit"
+              options={LIMITS.map((limit) => ({
+                value: String(limit),
+                label: t.digits(String(limit)),
+              }))}
+              value={String(day.limit)}
+              onChange={(limit) => void run("signals_set_limit", { limit: Number(limit) })}
+            />
+          </div>
+        </Row>
+        <Row title={s.dayStart} text={s.dayStartHint}>
+          <Time
+            label={s.dayStart}
+            minutes={data.dayStart}
+            onChange={(minutes) => run("preferences_set_day_start", { minutes })}
+          />
+        </Row>
+        <Row title={s.remind} text={s.remindHint}>
+          <Choices
+            name="remind"
+            options={onOff()}
+            value={data.remind ? "on" : "off"}
+            onChange={(value) => void remind(value === "on", data.remindFrom)}
+          />
+          {data.remind && (
+            <label className="from">
+              {s.from}
+              <Time
+                label={s.remindFrom}
+                minutes={data.remindFrom}
+                onChange={(minutes) => remind(true, minutes)}
+              />
+            </label>
+          )}
+        </Row>
+      </Group>
+      <Group title={s.groups.calendar}>
+        <Row title={s.mainCalendar} text={s.mainCalendarHint}>
+          <Choices
+            name="main"
+            options={CALENDARS.map((value) => ({ value, label: t.calendar.names[value] }))}
+            value={calendar.main}
+            onChange={(main) => change({ main })}
+          />
+        </Row>
+        <Row title={s.weekStart} text={s.weekStartHint}>
+          <Choices
+            name="week"
+            options={WEEK_STARTS.map((day) => ({
+              value: String(weekdayOf(day)),
+              label: weekdayName(day),
+            }))}
+            value={String(calendar.weekStart)}
+            onChange={(weekday) => change({ weekStart: Number(weekday) })}
+          />
+        </Row>
+        <Row title={s.special} text={s.specialHint}>
+          <SetButtons onChange={(sets) => change({ sets })} />
+        </Row>
+        <Row title={s.shift} text={`${s.shiftHint} ${fullDate(day.day, "islamic-umalqura")}`}>
+          <Choices
+            name="shift"
+            options={(["-1", "0", "1"] as const).map((value) => ({
+              value,
+              label: s.shifts[value],
+            }))}
+            value={String(calendar.hijriShift) as "-1" | "0" | "1"}
+            onChange={(shift) => change({ hijriShift: Number(shift) })}
+          />
+        </Row>
+      </Group>
+      <Group title={s.groups.computer}>
+        <Row title={s.widget} text={s.widgetHint}>
+          <Choices
+            name="widget"
+            options={(["desktop", "top", "strip"] as const).map((value) => ({
+              value,
+              label: s.widgets[value],
+            }))}
+            value={data.widget}
+            onChange={(mode) => void run("preferences_set_widget", { mode })}
+          />
+        </Row>
+        <Row title={s.autostart} text={data.canAutostart ? s.autostartHint : s.autostartTest}>
+          {data.canAutostart && (
+            <Choices
+              name="autostart"
+              options={onOff()}
+              value={data.autostart ? "on" : "off"}
+              onChange={(value) =>
+                void run("preferences_set_autostart", { enabled: value === "on" })
+              }
+            />
+          )}
+        </Row>
+      </Group>
+      <Group title={s.groups.data}>
+        <Row title={s.folder} text={data.dataDir}>
+          <button className="secondary" onClick={() => void run("preferences_open_folder")}>
+            {s.openFolder}
+          </button>
+        </Row>
+        <Backups
+          backups={data.backups}
+          onRestore={(name) => run("preferences_restore", { name })}
+        />
+      </Group>
+      <p className="hint about">{s.about(data.version)}</p>
     </div>
+  );
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section aria-label={title}>
+      <h2>{title}</h2>
+      <div className="rows">{children}</div>
+    </section>
   );
 }
 
 function Row({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
-    <section className="row">
+    <div className="row">
       <div>
-        <h2>{title}</h2>
+        <h3>{title}</h3>
         <p className="hint">{text}</p>
       </div>
       <div className="control">{children}</div>
-    </section>
+    </div>
   );
 }
 
@@ -163,37 +245,42 @@ function Backups({ backups, onRestore }: BackupsProps) {
   };
 
   return (
-    <section className="backups">
-      <h2>Backups</h2>
-      <p className="hint">Made on the first use of every day. The newest 14 are kept.</p>
-      {restored && <p role="status">Everything is back to {when(restored)}.</p>}
+    <details className="backups">
+      <summary>
+        <span>
+          <h3>{t.settings.backups}</h3>
+          <span className="hint">{t.settings.backupsHint}</span>
+        </span>
+        <Icon name="right" />
+      </summary>
+      {restored && <p role="status">{t.settings.restored(dayAndTime(restored))}</p>}
       <ul>
         {backups.map(({ name, time }) => (
           <li key={name}>
             <span>
-              {when(time)}
-              {name.includes("before-restore") && ", before a restore"}
-              {name.includes("before-update") && ", before an update"}
+              {dayAndTime(time)}
+              {name.includes("before-restore") && `${t.comma}${t.settings.beforeRestore}`}
+              {name.includes("before-update") && `${t.comma}${t.settings.beforeUpdate}`}
             </span>
             {asked === name ? (
               <span className="confirm">
-                <span>Replace everything in Orb? Today's state is backed up first.</span>
+                <span>{t.settings.restoreAsk}</span>
                 <button className="primary" disabled={busy} onClick={() => void restore(name, time)}>
-                  Restore
+                  {t.settings.restore}
                 </button>
                 <button className="secondary" disabled={busy} onClick={() => setAsked(null)}>
-                  Cancel
+                  {t.cancel}
                 </button>
               </span>
             ) : (
               <button className="text-button" onClick={() => setAsked(name)}>
-                Restore
+                {t.settings.restore}
               </button>
             )}
           </li>
         ))}
       </ul>
-    </section>
+    </details>
   );
 }
 
@@ -205,8 +292,8 @@ function Name({ name, onChange }: NameProps) {
   return (
     <input
       className="name"
-      aria-label="Your name"
-      placeholder="No name"
+      aria-label={t.settings.name}
+      placeholder={t.settings.noName}
       value={text}
       maxLength={NAME_LENGTH}
       onChange={(event) => setText(event.target.value)}
@@ -225,12 +312,11 @@ type TimeProps = {
 /** Always 24 hours, unlike the browser's own field. Saves when leaving the field. */
 function Time({ label, minutes, onChange }: TimeProps) {
   const [text, setText] = useState(clock(minutes));
-  useEffect(() => setText(clock(minutes)), [minutes]);
+  const shown = clock(minutes);
+  useEffect(() => setText(shown), [shown]);
   const save = async () => {
-    const [, hour, minute] = /^(\d{1,2})[:.]?(\d{2})$/.exec(text.trim()) ?? [];
-    const value = Number(hour) * 60 + Number(minute);
-    const valid = Number(hour) < 24 && Number(minute) < 60;
-    if (!valid || value === minutes || !(await onChange(value))) setText(clock(minutes));
+    const value = minutesOf(text);
+    if (value === null || value === minutes || !(await onChange(value))) setText(shown);
   };
   return (
     <input
@@ -244,19 +330,4 @@ function Time({ label, minutes, onChange }: TimeProps) {
       onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
     />
   );
-}
-
-function clock(minutes: number) {
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
-}
-
-function when(time: string) {
-  return new Date(time).toLocaleString("en-US", {
-    day: "numeric",
-    month: "long",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  });
 }

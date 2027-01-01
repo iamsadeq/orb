@@ -1,3 +1,8 @@
+/* A clock runs the same way in every language. */
+.ribbon {
+  direction: ltr;
+}
+
 .ribbon .band {
   position: relative;
   height: 46px;

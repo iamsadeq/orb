@@ -1,14 +1,10 @@
-/** The user puts every app into one of these. */
-export const GROUPS = [
-  { group: "create", title: "Create" },
-  { group: "code", title: "Code" },
-  { group: "browse", title: "Browse" },
-  { group: "chat", title: "Chat" },
-  { group: "other", title: "Other" },
-] as const;
-export type Group = (typeof GROUPS)[number]["group"];
+import { t } from "../../core/i18n";
 
-export const groupTitle = (group: Group) => GROUPS.find((one) => one.group === group)!.title;
+/** The user puts every app into one of these. */
+export const GROUPS = ["create", "code", "browse", "chat", "other"] as const;
+export type Group = (typeof GROUPS)[number];
+
+export const groupTitle = (group: Group) => t.usage.groups[group];
 export const groupColor = (group: Group) => `var(--${group})`;
 
 /** Without an id it stands for all apps under a minute. */
@@ -26,7 +22,7 @@ export type Timeline = {
 
 /** The groups with their minutes, the largest first. */
 export function byGroup(apps: AppTime[]) {
-  return GROUPS.map(({ group }) => ({
+  return GROUPS.map((group) => ({
     group,
     minutes: apps.reduce((sum, app) => sum + (app.group === group ? app.minutes : 0), 0),
   }))

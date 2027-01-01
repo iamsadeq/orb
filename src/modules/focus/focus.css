@@ -24,7 +24,7 @@
 .focus .shrink {
   position: absolute;
   top: 14px;
-  right: 16px;
+  inset-inline-end: 16px;
 }
 
 .focus .clock {

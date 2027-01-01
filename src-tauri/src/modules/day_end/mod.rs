@@ -70,17 +70,12 @@ pub fn day_end_save(
     then: Then,
 ) -> Result<(), String> {
     db.with(|conn| save(conn, &day, &signals, &habits))
-        .map_err(|e| format!("Your day was not saved, so nothing else was done: {e}"))?;
+        .map_err(|e| format!("day_not_saved: {e}"))?;
     events::data_changed(&app);
 
     // Only reached once everything is safely on the disk.
     if matches!(then, Then::Shutdown) {
-        power::shut_down().map_err(|e| {
-            format!(
-                "Your day is saved, but Windows did not shut down: {}",
-                e.message()
-            )
-        })?;
+        power::shut_down().map_err(|e| format!("not_shut_down: {}", e.message()))?;
     }
     window.destroy().map_err(|e| e.to_string())?;
     if matches!(then, Then::Sleep) {

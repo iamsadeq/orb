@@ -1,5 +1,6 @@
 import { tip } from "../../core/Tooltip";
-import { timeOfDay } from "../../core/backend";
+import { clock, timeOfDay } from "../../core/dates";
+import { t } from "../../core/i18n";
 import { groupColor, type Timeline } from "./types";
 import "./ribbon.css";
 
@@ -25,8 +26,8 @@ export function Ribbon({ day, timeline, now }: RibbonProps) {
         role="img"
         aria-label={
           first === null || last === null
-            ? "Nothing recorded"
-            : `Used from ${timeOfDay(first)} to ${timeOfDay(last)}`
+            ? t.usage.nothing
+            : t.usage.used(timeOfDay(first), timeOfDay(last))
         }
       >
         {stretches.map(({ name, group, start, end }) => (
@@ -38,7 +39,7 @@ export function Ribbon({ day, timeline, now }: RibbonProps) {
               background: groupColor(group),
               animationDelay: `${place(start) * 5}ms`,
             }}
-            {...tip(name, `${timeOfDay(start)} to ${timeOfDay(end)}`)}
+            {...tip(name, t.usage.span(timeOfDay(start), timeOfDay(end)))}
           />
         ))}
         {now !== undefined && place(now) >= 0 && place(now) <= 100 && (
@@ -48,7 +49,7 @@ export function Ribbon({ day, timeline, now }: RibbonProps) {
       <div className="axis" aria-hidden="true">
         {ticks.map((tick) => (
           <span key={tick} style={{ left: `${((tick - from) / (to - from)) * 100}%` }}>
-            {String(tick > 24 ? tick - 24 : tick).padStart(2, "0")}:00
+            {clock((tick > 24 ? tick - 24 : tick) * 60)}
           </span>
         ))}
       </div>

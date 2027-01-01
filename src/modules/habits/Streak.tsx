@@ -1,5 +1,6 @@
 import { Icon } from "../../core/Icon";
 import { tip } from "../../core/Tooltip";
+import { t } from "../../core/i18n";
 import { bestStreak, streak } from "./days";
 import "./streak.css";
 
@@ -9,18 +10,17 @@ type StreakProps = { days: Set<string>; today: string };
 export function Streak({ days, today }: StreakProps) {
   const now = streak(days, today);
   const best = bestStreak(days);
-  const inDays = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
   return (
     <span
       className={now > 0 && days.has(today) ? "streak lit" : "streak"}
       {...tip(
-        now > 0 ? `${inDays(now)} in a row` : "No streak yet",
-        ...(now > 0 && !days.has(today) ? ["Still open today"] : []),
-        ...(best > 0 ? [`Best: ${inDays(best)}`] : []),
+        now > 0 ? t.habits.inARow(now) : t.habits.noStreak,
+        ...(now > 0 && !days.has(today) ? [t.habits.stillOpen] : []),
+        ...(best > 0 ? [t.habits.best(best)] : []),
       )}
     >
       <Icon name="flame" />
-      {now}
+      {t.digits(String(now))}
     </span>
   );
 }

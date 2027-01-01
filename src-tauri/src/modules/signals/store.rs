@@ -5,18 +5,23 @@ use serde::{Deserialize, Serialize};
 use crate::core::{
     clock,
     migrations::{Migration, ModuleMigrations},
+    settings,
 };
 
-pub const MAX_PER_DAY: usize = 3;
+/// How many signals a day has room for, unless the settings say otherwise.
+pub const USUAL: usize = 3;
+pub const MOST: usize = 7;
+const LIMIT: &str = "signals.limit";
 /// After "Later" the question comes back once, this much later.
 const ASK_AGAIN_MINUTES: i64 = 60;
 
 pub const MIGRATIONS: ModuleMigrations = ModuleMigrations {
     module: "signals",
-    migrations: &[Migration {
-        version: 1,
-        name: "create_days_and_signals",
-        sql: "CREATE TABLE days (
+    migrations: &[
+        Migration {
+            version: 1,
+            name: "create_days_and_signals",
+            sql: "CREATE TABLE days (
                   day                 TEXT PRIMARY KEY NOT NULL,
                   signals_entered_at  TEXT,
                   closed_at           TEXT,
@@ -34,8 +39,46 @@ pub const MIGRATIONS: ModuleMigrations = ModuleMigrations {
                   created_at   TEXT    NOT NULL
               ) STRICT;
               CREATE INDEX signals_by_day ON signals (day);",
-    }],
+        },
+        Migration {
+            version: 2,
+            name: "allow_more_than_three_signals",
+            // A CHECK cannot be changed, so the rows move to a new table.
+            sql: "CREATE TABLE signals_new (
+                  id           INTEGER PRIMARY KEY,
+                  day          TEXT    NOT NULL REFERENCES days (day),
+                  position     INTEGER NOT NULL CHECK (position > 0),
+                  text         TEXT    NOT NULL,
+                  status       TEXT    NOT NULL DEFAULT 'open'
+                               CHECK (status IN ('open', 'done', 'tomorrow', 'deleted')),
+                  carried_from INTEGER REFERENCES signals_new (id),
+                  created_at   TEXT    NOT NULL
+              ) STRICT;
+              INSERT INTO signals_new (id, day, position, text, status, carried_from, created_at)
+              SELECT id, day, position, text, status, carried_from, created_at FROM signals;
+              DROP TABLE signals;
+              ALTER TABLE signals_new RENAME TO signals;
+              CREATE INDEX signals_by_day ON signals (day);",
+        },
+    ],
 };
+
+pub fn limit(conn: &Connection) -> rusqlite::Result<usize> {
+    let limit = clock::number(conn, LIMIT)?.and_then(|limit| usize::try_from(limit).ok());
+    Ok(limit.unwrap_or(USUAL).clamp(USUAL, MOST))
+}
+
+pub fn set_limit(conn: &Connection, limit: usize) -> rusqlite::Result<()> {
+    settings::set(conn, LIMIT, &limit.to_string())
+}
+
+/// What is already there always fits, even if the limit became smaller.
+pub fn room(conn: &Connection, day: &str) -> rusqlite::Result<usize> {
+    let there = signals_of(conn, day)?
+        .len()
+        .max(carried_to(conn, day)?.len());
+    Ok(limit(conn)?.max(there))
+}
 
 #[derive(Serialize, Debug, Clone, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -55,6 +98,8 @@ pub struct Review {
 #[derive(Serialize, Debug)]
 pub struct DayState {
     pub day: String,
+    /// How many signals a day may have.
+    pub limit: usize,
     pub entered: bool,
     pub closed: bool,
     pub signals: Vec<Signal>,
@@ -110,11 +155,13 @@ fn read_signal(row: &Row<'_>) -> rusqlite::Result<Signal> {
 }
 
 pub fn load(conn: &Connection, day: &str) -> rusqlite::Result<DayState> {
+    let signals = signals_of(conn, day)?;
     Ok(DayState {
         day: day.to_owned(),
-        entered: day_has(conn, day, "signals_entered_at")?,
+        limit: limit(conn)?,
+        entered: !signals.is_empty(),
         closed: day_has(conn, day, "closed_at")?,
-        signals: signals_of(conn, day)?,
+        signals,
         carried: carried_to(conn, day)?,
         review: review_before(conn, day)?,
     })
@@ -147,9 +194,9 @@ fn carried_to(conn: &Connection, day: &str) -> rusqlite::Result<Vec<Signal>> {
         "SELECT id, text, 0 FROM signals AS s
          WHERE day < ?1 AND status = 'tomorrow'
            AND NOT EXISTS (SELECT 1 FROM signals WHERE carried_from = s.id)
-         ORDER BY day DESC, position LIMIT ?2",
+         ORDER BY day DESC, position",
     )?
-    .query_map(params![day, MAX_PER_DAY as i64], read_signal)?
+    .query_map([day], read_signal)?
     .collect()
 }
 
@@ -215,16 +262,12 @@ pub fn close(
 }
 
 /// Saves today's signals, both the first time and when they are edited.
-/// The caller makes sure there are 1 to 3 entries with text.
+/// The caller makes sure that there is at least one entry, all of them have
+/// text, and there is `room` for them.
 pub fn enter(conn: &mut Connection, day: &str, entries: &[Entry]) -> rusqlite::Result<()> {
     let now = clock::utc_text(Utc::now());
     let tx = conn.transaction()?;
-    tx.execute(
-        "INSERT INTO days (day, signals_entered_at) VALUES (?1, ?2)
-         ON CONFLICT (day) DO UPDATE
-         SET signals_entered_at = COALESCE(signals_entered_at, excluded.signals_entered_at)",
-        params![day, now],
-    )?;
+    mark_entered(&tx, day, &now)?;
     for old in signals_of(&tx, day)? {
         if !entries.iter().any(|entry| entry.id == Some(old.id)) {
             tx.execute(
@@ -256,6 +299,50 @@ pub fn enter(conn: &mut Connection, day: &str, entries: &[Entry]) -> rusqlite::R
         [day],
     )?;
     tx.commit()
+}
+
+fn mark_entered(conn: &Connection, day: &str, now: &str) -> rusqlite::Result<()> {
+    conn.execute(
+        "INSERT INTO days (day, signals_entered_at) VALUES (?1, ?2)
+         ON CONFLICT (day) DO UPDATE
+         SET signals_entered_at = COALESCE(signals_entered_at, excluded.signals_entered_at)",
+        params![day, now],
+    )?;
+    Ok(())
+}
+
+/// One more signal for `day`, or none if the day is full. Signals that were
+/// moved here from an earlier day come along, so that they are not forgotten.
+/// Part of a larger transaction.
+pub fn add(conn: &Connection, day: &str, text: &str) -> rusqlite::Result<Option<i64>> {
+    let now = clock::utc_text(Utc::now());
+    mark_entered(conn, day, &now)?;
+    let insert = |text: &str, carried_from: Option<i64>| {
+        conn.execute(
+            "INSERT INTO signals (day, position, text, carried_from, created_at)
+             VALUES (?1, (SELECT COALESCE(MAX(position), 0) + 1 FROM signals
+                          WHERE day = ?1 AND status <> 'deleted'), ?2, ?3, ?4)",
+            params![day, text, carried_from, now],
+        )
+    };
+    for carried in carried_to(conn, day)? {
+        insert(&carried.text, Some(carried.id))?;
+    }
+    if signals_of(conn, day)?.len() >= limit(conn)? {
+        return Ok(None);
+    }
+    insert(text, None)?;
+    Ok(Some(conn.last_insert_rowid()))
+}
+
+/// Takes a signal out of `day` and returns its text.
+pub fn remove(conn: &Connection, day: &str, id: i64) -> rusqlite::Result<String> {
+    conn.query_row(
+        "UPDATE signals SET status = 'deleted'
+         WHERE id = ?1 AND day = ?2 AND status <> 'deleted' RETURNING text",
+        params![id, day],
+        |row| row.get(0),
+    )
 }
 
 pub fn set_done(conn: &Connection, day: &str, id: i64, done: bool) -> rusqlite::Result<()> {
@@ -309,7 +396,7 @@ mod tests {
     fn db() -> Connection {
         let mut conn = Connection::open_in_memory().unwrap();
         conn.pragma_update(None, "foreign_keys", true).unwrap();
-        migrations::run(&mut conn, &[MIGRATIONS]).unwrap();
+        migrations::run(&mut conn, &[settings::MIGRATIONS, MIGRATIONS]).unwrap();
         conn
     }
 
@@ -434,6 +521,98 @@ mod tests {
         )
         .unwrap();
         assert!(load(&conn, TUE).unwrap().carried.is_empty());
+    }
+
+    #[test]
+    fn a_day_has_as_many_signals_as_the_settings_allow() {
+        let conn = db();
+        for text in ["a", "b", "c"] {
+            assert!(add(&conn, MON, text).unwrap().is_some());
+        }
+        assert_eq!(add(&conn, MON, "d").unwrap(), None);
+        set_limit(&conn, 5).unwrap();
+        assert!(add(&conn, MON, "d").unwrap().is_some());
+        assert!(add(&conn, MON, "e").unwrap().is_some());
+
+        // Fewer from now on: today's stay, but there is no room for another.
+        set_limit(&conn, 3).unwrap();
+        assert_eq!(room(&conn, MON).unwrap(), 5);
+        assert_eq!(add(&conn, MON, "f").unwrap(), None);
+        assert_eq!(room(&conn, TUE).unwrap(), 3);
+        let monday = load(&conn, MON).unwrap();
+        assert_eq!(texts(&monday.signals), ["a", "b", "c", "d", "e"]);
+
+        set_limit(&conn, 90).unwrap();
+        assert_eq!(limit(&conn).unwrap(), MOST);
+    }
+
+    #[test]
+    fn an_added_signal_brings_the_carried_ones_along() {
+        let mut conn = db();
+        enter(&mut conn, MON, &[new("old")]).unwrap();
+        let id = load(&conn, MON).unwrap().signals[0].id;
+        let tomorrow = Closing {
+            id,
+            outcome: Outcome::Tomorrow,
+        };
+        close(&conn, MON, &[tomorrow], MON).unwrap();
+
+        let added = add(&conn, TUE, "fresh").unwrap().unwrap();
+        let tuesday = load(&conn, TUE).unwrap();
+        assert_eq!(texts(&tuesday.signals), ["old", "fresh"]);
+        assert!(tuesday.entered && tuesday.carried.is_empty());
+
+        assert_eq!(remove(&conn, TUE, added).unwrap(), "fresh");
+        assert!(remove(&conn, TUE, added).is_err());
+        assert_eq!(texts(&load(&conn, TUE).unwrap().signals), ["old"]);
+    }
+
+    #[test]
+    fn raising_the_limit_keeps_every_signal_of_the_older_table() {
+        let old = ModuleMigrations {
+            module: "signals",
+            migrations: &MIGRATIONS.migrations[..1],
+        };
+        let mut conn = Connection::open_in_memory().unwrap();
+        conn.pragma_update(None, "foreign_keys", true).unwrap();
+        migrations::run(&mut conn, &[settings::MIGRATIONS, old]).unwrap();
+        conn.execute_batch(
+            "INSERT INTO days (day) VALUES ('2027-01-04'), ('2027-01-05');
+             INSERT INTO signals (id, day, position, text, status, carried_from, created_at) VALUES
+                 (4, '2027-01-04', 1, 'first', 'tomorrow', NULL, 'x'),
+                 (7, '2027-01-04', 2, 'second', 'done', NULL, 'y'),
+                 (9, '2027-01-05', 3, 'first', 'open', 4, 'z');",
+        )
+        .unwrap();
+        let all = |conn: &Connection| -> Vec<String> {
+            conn.prepare(
+                "SELECT id || day || position || text || status || ifnull(carried_from, '-')
+                        || created_at FROM signals ORDER BY id",
+            )
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+        };
+        let before = all(&conn);
+        migrations::run(&mut conn, &[settings::MIGRATIONS, MIGRATIONS]).unwrap();
+        assert_eq!(all(&conn), before);
+        let problems: i64 = conn
+            .query_row("SELECT COUNT(*) FROM pragma_foreign_key_check", [], |row| {
+                row.get(0)
+            })
+            .unwrap();
+        assert_eq!(problems, 0);
+        // The column still points to the table itself.
+        assert!(
+            conn.execute(
+                "INSERT INTO signals (day, position, text, carried_from, created_at)
+                 VALUES ('2027-01-05', 5, 'x', 99, 'x')",
+                [],
+            )
+            .is_err()
+        );
     }
 
     #[test]

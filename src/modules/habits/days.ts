@@ -1,4 +1,4 @@
-import { addDays } from "../../core/backend";
+import { addDays } from "../../core/dates";
 
 /** Days in a row until today. Today may still be open: it breaks nothing. */
 export function streak(days: Set<string>, today: string) {

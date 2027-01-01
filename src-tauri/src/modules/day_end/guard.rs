@@ -10,10 +10,10 @@ use windows::{
         Foundation::{HWND, LPARAM, WPARAM},
         System::Shutdown::{ShutdownBlockReasonCreate, ShutdownBlockReasonDestroy},
     },
-    core::w,
+    core::HSTRING,
 };
 
-use crate::core::{clock, db::Db, settings};
+use crate::core::{clock, db::Db, language, settings};
 use crate::modules::signals::store as signals;
 
 const ENABLED: &str = "day_end.guard";
@@ -43,8 +43,8 @@ pub fn query(hwnd: HWND, app: &AppHandle, lparam: LPARAM) -> bool {
     let is_shutdown = lparam.0 == 0;
     let block = is_shutdown && app.state::<Db>().with(|conn| is_due(conn)) == Ok(true);
     if block {
-        let reason = w!("Your day is still open in Orb. Cancel to end it first.");
-        let _ = unsafe { ShutdownBlockReasonCreate(hwnd, reason) };
+        let reason = HSTRING::from(language::texts(app).day_is_open);
+        let _ = unsafe { ShutdownBlockReasonCreate(hwnd, &reason) };
         BLOCKED.store(true, SeqCst);
     }
     block

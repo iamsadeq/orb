@@ -4,13 +4,24 @@ export type IconName = keyof typeof ICONS;
 
 type IconProps = { name: IconName; filled?: boolean };
 
+/** They point to what comes before or after, which depends on the language. */
+const DIRECTED: IconName[] = ["left", "right"];
+
 export function Icon({ name, filled = false }: IconProps) {
-  return <Shape path={(filled && FILLED[name]) || ICONS[name]} />;
+  return (
+    <Shape path={(filled && FILLED[name]) || ICONS[name]} directed={DIRECTED.includes(name)} />
+  );
 }
 
-export function Shape({ path }: { path: string }) {
+export function Shape({ path, directed }: { path: string; directed?: boolean }) {
   return (
-    <svg className="icon" aria-hidden="true" viewBox="0 0 256 256" width="18" height="18">
+    <svg
+      className={directed ? "icon directed" : "icon"}
+      aria-hidden="true"
+      viewBox="0 0 256 256"
+      width="18"
+      height="18"
+    >
       <path d={path} />
     </svg>
   );

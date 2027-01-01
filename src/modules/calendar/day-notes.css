@@ -1,0 +1,51 @@
+.day-notes {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-notes:empty {
+  display: none;
+}
+
+.day-notes li {
+  display: flex;
+  gap: 9px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.day-notes li > span {
+  min-width: 0;
+}
+
+.day-notes .icon {
+  width: 16px;
+  height: 1.5em;
+  color: var(--ink-3);
+}
+
+.day-notes b {
+  margin-inline-end: 8px;
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.day-notes small {
+  margin-inline-start: 8px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.day-notes .occasion {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.day-notes .occasion .icon {
+  color: var(--lavender);
+}

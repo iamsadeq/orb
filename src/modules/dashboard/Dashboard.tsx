@@ -3,14 +3,18 @@ import { Icon } from "../../core/Icon";
 import { TitleBar } from "../../core/TitleBar";
 import { Tooltip } from "../../core/Tooltip";
 import { useAction, useBackend } from "../../core/backend";
+import { t } from "../../core/i18n";
 // Before the pages, whose own styles come on top.
 import "./dashboard.css";
+import { CalendarPage } from "../calendar/CalendarPage";
 import { Focus } from "../focus/Focus";
 import { useFocus } from "../focus/useFocus";
 import { Guide } from "../guide/Guide";
 import { HabitsPage } from "../habits/HabitsPage";
 import { History } from "../history/History";
 import { Insights } from "../insights/Insights";
+import { useIsDark } from "../profile/profile";
+import { ThemeSwitch } from "../profile/ThemeSwitch";
 import { Settings } from "../settings/Settings";
 import type { DayState } from "../signals/types";
 import { TasksPage } from "../tasks/TasksPage";
@@ -18,20 +22,14 @@ import { Today } from "../today/Today";
 import { Palette, type Command } from "./Palette";
 
 /** A new section of the app is added here, in the order of the menu. */
-const PAGES = [
-  { id: "today", title: "Today" },
-  { id: "tasks", title: "Tasks" },
-  { id: "habits", title: "Habits" },
-  { id: "history", title: "History" },
-  { id: "insights", title: "Insights" },
-] as const;
-const GUIDE = { id: "guide", title: "How to" } as const;
-const SETTINGS = { id: "settings", title: "Settings" } as const;
-type Page = (typeof PAGES)[number] | typeof GUIDE | typeof SETTINGS;
+const PAGES = ["today", "tasks", "habits", "calendar", "history", "insights"] as const;
+/** At the bottom of the menu. */
+const MORE = ["guide", "settings"] as const;
+export type Page = (typeof PAGES | typeof MORE)[number];
 
 export function Dashboard() {
-  const [page, setPage] = useState<Page["id"]>("today");
-  /** The day the history was opened for from another page. */
+  const [page, setPage] = useState<Page>("today");
+  /** The day the history or the calendar was opened for from another page. */
   const [day, setDay] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const { data: state, error: readError } = useBackend<DayState>("signals_today");
@@ -39,10 +37,12 @@ export function Dashboard() {
   const focus = useFocus();
   const error = actionError ?? readError;
 
-  const go = (id: Page["id"]) => {
-    setDay(null);
+  const go = (id: Page, day: string | null = null) => {
+    setDay(day);
     setPage(id);
   };
+  const isDark = useIsDark();
+  const setTheme = (theme: "light" | "dark") => void run("profile_set_theme", { theme });
   const add = useCallback(() => setAdding(true), []);
   useEffect(() => {
     const open = (event: KeyboardEvent) => {
@@ -59,29 +59,34 @@ export function Dashboard() {
   const focused = signals.find((signal) => signal.id === session?.signal && !signal.done);
   const next = signals.find((signal) => !signal.done);
 
-  const link = ({ id, title }: Page) => (
+  const link = (id: Page) => (
     <button
       key={id}
       aria-current={id === page ? "page" : undefined}
-      title={title}
+      title={t.pages[id]}
       onClick={() => go(id)}
     >
       <Icon name={id} filled={id === page} />
-      <span>{title}</span>
+      <span>{t.pages[id]}</span>
     </button>
   );
 
   const commands: Command[] = [
-    ...[...PAGES, GUIDE, SETTINGS].map(({ id, title }) => ({
+    ...[...PAGES, ...MORE].map((id) => ({
       icon: id,
-      label: `Go to ${title}`,
+      label: t.palette.goTo(t.pages[id]),
       run: () => go(id),
     })),
     ...(next
-      ? [{ icon: "play" as const, label: "Start focus", run: () => focus.start(next.id) }]
+      ? [{ icon: "play" as const, label: t.todayPage.focus, run: () => focus.start(next.id) }]
       : []),
-    { icon: "edit", label: "Edit signals", run: () => void run("signals_open") },
-    { icon: "night", label: "End day", run: () => void run("day_end_open") },
+    { icon: "edit", label: t.signals.edit, run: () => void run("signals_open") },
+    { icon: "night", label: t.todayPage.endDay, run: () => void run("day_end_open") },
+    {
+      icon: isDark ? "light" : "dark",
+      label: isDark ? t.menu.toLight : t.menu.toDark,
+      run: () => setTheme(isDark ? "light" : "dark"),
+    },
   ];
 
   return (
@@ -90,20 +95,20 @@ export function Dashboard() {
         {!focused && (
           <button className="command" onClick={add}>
             <Icon name="search" />
-            <span>Add a task or go to a page</span>
+            <span>{t.palette.open}</span>
             <kbd>Ctrl K</kbd>
           </button>
         )}
       </TitleBar>
       <div className="body" inert={focused !== undefined}>
-        <nav aria-label="Pages">
+        <nav aria-label={t.menu.label}>
           {PAGES.map(link)}
+          <ThemeSwitch onChange={setTheme} />
           <p className="local">
             <i />
-            <span>Only on this computer</span>
+            <span>{t.menu.local}</span>
           </p>
-          {link(GUIDE)}
-          {link(SETTINGS)}
+          {MORE.map(link)}
         </nav>
         <main key={page}>
           {error && <p role="alert">{error}</p>}
@@ -113,19 +118,14 @@ export function Dashboard() {
               run={run}
               onFocus={focus.start}
               onHabits={() => go("habits")}
+              onDay={(day) => go("calendar", day)}
             />
           )}
+          {state && page === "calendar" && <CalendarPage today={state.day} start={day} />}
           {state && page === "history" && <History today={state.day} start={day} />}
           {page === "tasks" && <TasksPage onAdd={add} />}
           {page === "habits" && <HabitsPage />}
-          {page === "insights" && (
-            <Insights
-              onDay={(day) => {
-                setDay(day);
-                setPage("history");
-              }}
-            />
-          )}
+          {page === "insights" && <Insights onDay={(day) => go("history", day)} />}
           {page === "guide" && <Guide onOpen={go} />}
           {page === "settings" && <Settings />}
         </main>
@@ -135,7 +135,7 @@ export function Dashboard() {
           session={session}
           onChange={focus.change}
           signal={focused}
-          position={`Signal ${signals.indexOf(focused) + 1} of ${signals.length}`}
+          position={t.signals.position(signals.indexOf(focused) + 1, signals.length)}
           onDone={async () => {
             if (await run("signals_set_done", { id: focused.id, done: true })) {
               focus.change(null);

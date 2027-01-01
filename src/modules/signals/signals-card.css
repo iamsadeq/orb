@@ -45,7 +45,7 @@
   font-size: 17px;
   line-height: 1.35;
   letter-spacing: -0.01em;
-  text-align: left;
+  text-align: start;
   overflow-wrap: anywhere;
   background: none;
 }
@@ -64,8 +64,31 @@
 .signals-card > .icon-button {
   position: absolute;
   top: 10px;
-  right: 10px;
+  inset-inline-end: 10px;
   color: var(--ink-3);
+}
+
+/* The same quiet line in the card and in the form of the morning. */
+.add-signal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  min-height: 42px;
+  padding: 0;
+  font-weight: 400;
+  color: var(--ink-3);
+  background: none;
+}
+
+.add-signal:hover {
+  color: var(--ink);
+}
+
+.signals-card .add-signal {
+  gap: 17px;
+  padding-inline-start: 3px;
+  font-size: 14px;
 }
 
 .signals-card .empty {
@@ -83,7 +106,34 @@
   margin-top: 10px;
 }
 
-@container page (max-width: 1000px) {
+/* Beside the tasks and the calendar there is room above the list. */
+@container page (min-width: 761px) {
+  .signals-card {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 26px;
+    padding: 34px 34px 26px;
+  }
+
+  .signals-card .orb {
+    width: 232px;
+    height: 232px;
+    justify-self: center;
+  }
+
+  /* Many signals need the room themselves. */
+  .signals-card:has(li:nth-child(5)) .orb {
+    width: 168px;
+    height: 168px;
+  }
+
+  .signals-card .empty {
+    justify-items: center;
+    text-align: center;
+  }
+}
+
+@container page (max-width: 760px) {
   .signals-card {
     gap: 22px;
     padding: 22px;

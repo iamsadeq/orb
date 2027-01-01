@@ -66,7 +66,7 @@
 }
 
 .guide [open] > summary .icon:last-child {
-  rotate: 90deg;
+  rotate: var(--to-end);
 }
 
 .guide details::details-content {
@@ -113,6 +113,7 @@
 
 .guide ul li > span:last-child {
   display: flex;
+  direction: ltr;
   flex: none;
   gap: 4px;
 }

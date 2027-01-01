@@ -1,0 +1,70 @@
+.day-card .week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.day-card .week button {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 8px 0 7px;
+  border-radius: 12px;
+  background: none;
+}
+
+.day-card .week button:hover {
+  background: var(--hover);
+}
+
+.day-card .week span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.day-card .week strong {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-card .week [aria-current] {
+  background:
+    var(--card-hover) padding-box,
+    var(--edge) border-box;
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.day-card .week [aria-current] > span:first-child {
+  color: var(--ink-2);
+}
+
+.day-card .marks {
+  display: flex;
+  gap: 3px;
+  height: 5px;
+}
+
+.day-card .marks i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+.day-card .marks .special {
+  background: var(--lavender);
+}
+
+.day-card .next {
+  align-items: baseline;
+  color: var(--ink-3);
+}
+
+.day-card .next .text-button {
+  min-width: 0;
+  font-weight: 400;
+  color: var(--ink-2);
+  text-align: start;
+}

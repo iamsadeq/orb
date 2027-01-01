@@ -58,8 +58,12 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   /* Goes a little too far and comes back. */
   --spring: linear(0, 0.36 9%, 0.84 21%, 1.06 32%, 1.1 39%, 1.05 52%, 0.99 68%, 1);
+  /* Segoe UI has the Arabic and Persian letters that the first ones lack. */
   --font-sans: "Rethink Sans Variable", "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono Variable", Consolas, monospace;
+  --font-mono: "JetBrains Mono Variable", "Segoe UI", Consolas, monospace;
+  /* Where a line of text ends, and how wide "12 h 45 min" gets. */
+  --to-end: 90deg;
+  --time-width: 84px;
 
   font-family: var(--font-sans);
   font-size: 16px;
@@ -72,6 +76,30 @@
     --ink 0.4s,
     --ink-2 0.4s,
     --ink-3 0.4s;
+}
+
+/* Arabic and Persian run from right to left. Their letters hold on to each
+   other and need more height. */
+[dir="rtl"] {
+  --to-end: -90deg;
+  --time-width: 112px;
+}
+
+[dir="rtl"] *:not(kbd) {
+  letter-spacing: 0 !important;
+}
+
+[dir="rtl"] h1 {
+  line-height: 1.5 !important;
+}
+
+[dir="rtl"] .directed {
+  scale: -1 1;
+}
+
+/* What the user has written keeps its own direction. */
+input:not(:placeholder-shown) {
+  unicode-bidi: plaintext;
 }
 
 @property --bg {

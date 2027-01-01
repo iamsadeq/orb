@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useAction } from "../../core/backend";
+import { t } from "../../core/i18n";
 import { HabitIcon } from "./HabitIcon";
 import "./habits.css";
 
@@ -23,8 +24,8 @@ export function Habits({ habits, marks, onToggle }: HabitsProps) {
 
   return (
     <section>
-      <h2>Habits</h2>
-      {habits.length === 0 && <p className="hint">Add the habits you want to keep track of.</p>}
+      <h2>{t.habits.title}</h2>
+      {habits.length === 0 && <p className="hint">{t.habits.hint}</p>}
       <div className="habits">
         {habits.map(({ id, name, icon }) => (
           <button
@@ -35,18 +36,18 @@ export function Habits({ habits, marks, onToggle }: HabitsProps) {
             onClick={() => onToggle(id)}
           >
             <HabitIcon icon={icon} name={name} />
-            <span>{name}</span>
+            <bdi>{name}</bdi>
           </button>
         ))}
         <form onSubmit={(event) => void add(event)}>
           <input
             value={name}
             maxLength={40}
-            aria-label="New habit"
-            placeholder="New habit"
+            aria-label={t.habits.fresh}
+            placeholder={t.habits.fresh}
             onChange={(event) => setName(event.target.value)}
           />
-          <button className="secondary">Add habit</button>
+          <button className="secondary">{t.habits.add}</button>
         </form>
       </div>
       {error && <p role="alert">{error}</p>}

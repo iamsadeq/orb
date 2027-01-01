@@ -8,15 +8,24 @@ pub const DAY_START: &str = "day_start";
 
 pub const MIGRATIONS: ModuleMigrations = ModuleMigrations {
     module: "settings",
-    migrations: &[Migration {
-        version: 1,
-        name: "create_settings",
-        sql: "CREATE TABLE settings (
+    migrations: &[
+        Migration {
+            version: 1,
+            name: "create_settings",
+            sql: "CREATE TABLE settings (
                   key   TEXT PRIMARY KEY NOT NULL,
                   value TEXT NOT NULL
               ) STRICT;
               INSERT INTO settings (key, value) VALUES ('autostart', 'on');",
-    }],
+        },
+        Migration {
+            version: 2,
+            name: "keep_english_for_earlier_users",
+            // Everyone else is asked, starting with the language of Windows.
+            sql: "INSERT INTO settings (key, value)
+                  SELECT 'language', 'en' FROM settings WHERE key = 'profile.name';",
+        },
+    ],
 };
 
 pub fn get(conn: &Connection, key: &str) -> rusqlite::Result<Option<String>> {

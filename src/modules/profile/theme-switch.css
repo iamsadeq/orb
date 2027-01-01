@@ -1,0 +1,67 @@
+/* Two halves in the menu, one icon when the menu is narrow. */
+.dashboard nav .theme-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  height: 36px;
+  margin: auto 0 10px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.theme-switch > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 100%;
+  border-radius: 9px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  transition:
+    color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s;
+}
+
+.theme-switch .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.theme-switch .on {
+  color: var(--ink);
+  background: var(--chip);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.theme-switch .on .icon {
+  color: var(--lavender);
+}
+
+.theme-switch:hover > :not(.on) {
+  color: var(--ink);
+}
+
+@media (max-width: 1000px) {
+  .dashboard nav .theme-switch {
+    display: flex;
+    justify-content: center;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .dashboard nav .theme-switch > .on {
+    display: flex;
+    background: none;
+    box-shadow: none;
+  }
+
+  .theme-switch .icon {
+    width: 18px;
+    height: 18px;
+  }
+}

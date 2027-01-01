@@ -1,6 +1,8 @@
 import { Empty } from "../../core/Empty";
 import { tip } from "../../core/Tooltip";
-import { duration, useBackend } from "../../core/backend";
+import { useBackend } from "../../core/backend";
+import { duration, weekdayName } from "../../core/dates";
+import { t } from "../../core/i18n";
 import { Apps, Legend } from "./Apps";
 import { Ribbon } from "./Ribbon";
 import { byGroup, type DayUsage, type Timeline } from "./types";
@@ -15,27 +17,27 @@ export function ScreenTime({ day }: { day: string }) {
   if (!usage || !timeline) return error ? <p role="alert">{error}</p> : null;
 
   return (
-    <section className="screen-time" aria-label="Screen time">
+    <section className="screen-time" aria-label={t.usage.title}>
       <div className="section-head">
-        <h2>Screen time</h2>
+        <h2>{t.usage.title}</h2>
         <span
           tabIndex={0}
           {...tip(
-            `${duration(usage.active)} active, ${duration(usage.idle)} idle`,
-            "Active: an app is in front and you use the keyboard or mouse, or it plays sound.",
-            "Idle: nothing happened for 5 minutes or more.",
-            "Locked and asleep are not counted.",
+            t.usage.sum(duration(usage.active), duration(usage.idle)),
+            t.usage.activeMeans,
+            t.usage.idleMeans,
+            t.usage.notCounted,
           )}
         >
-          <strong>{duration(usage.active)}</strong> so far
-          {weekAgo !== null && `, ${compare(usage.active - weekAgo, day)}`}
+          <strong>{duration(usage.active)}</strong> {t.usage.soFar}
+          {weekAgo !== null && `${t.comma}${compare(usage.active - weekAgo, day)}`}
         </span>
         <Legend groups={byGroup(usage.apps).map(({ group }) => group)} />
       </div>
       <Ribbon day={day} timeline={timeline} now={Date.now()} />
       {usage.apps.length === 0 ? (
-        <Empty picture="apps" title="Counting has started">
-          Your apps show up here after the first full minute.
+        <Empty picture="apps" title={t.usage.startedTitle}>
+          {t.usage.startedText}
         </Empty>
       ) : (
         <Apps usage={usage} />
@@ -47,8 +49,8 @@ export function ScreenTime({ day }: { day: string }) {
 
 /** At the same time of day, one week ago. */
 function compare(difference: number, day: string) {
-  const weekday = new Date(`${day}T00:00:00`).toLocaleDateString("en-US", { weekday: "long" });
-  if (Math.abs(difference) < 5) return `about the same as last ${weekday}`;
-  const word = difference > 0 ? "more" : "less";
-  return `${duration(Math.abs(difference))} ${word} than last ${weekday}`;
+  const weekday = weekdayName(day);
+  if (Math.abs(difference) < 5) return t.usage.same(weekday);
+  const amount = duration(Math.abs(difference));
+  return difference > 0 ? t.usage.more(amount, weekday) : t.usage.less(amount, weekday);
 }

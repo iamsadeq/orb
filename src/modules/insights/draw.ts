@@ -1,9 +1,12 @@
-import { ARCS } from "../../core/Orb";
+import { isRightToLeft, t } from "../../core/i18n";
+import { arcs } from "../../core/Orb";
 import logo from "../../logo.svg";
 
 export const WIDTH = 1080;
 export const HEIGHT = 1350;
 const FONT = '"Rethink Sans Variable"';
+/** With a second one for the letters it does not have. */
+const FONTS = `${FONT}, "Segoe UI"`;
 const MIDDLE = WIDTH / 2;
 
 /** The same Orb as in the app, with all of its arcs lit. */
@@ -43,7 +46,7 @@ export async function drawCard(canvas: HTMLCanvasElement, done: number, all: num
   c.lineWidth = 34;
   c.lineCap = "round";
   c.strokeStyle = gradient(c.createLinearGradient(0, 90, 0, 420), [0, "#e2dff5"], [1, "#9a95b6"]);
-  for (const arc of ARCS) c.stroke(new Path2D(arc));
+  for (const arc of arcs(3)) c.stroke(new Path2D(arc));
   disc(96, gradient(c.createLinearGradient(0, 160, 0, 352), [0, "#55555d"], [1, "#101012"]));
   disc(
     96,
@@ -66,28 +69,37 @@ export async function drawCard(canvas: HTMLCanvasElement, done: number, all: num
   disc(32, "#fff");
   c.restore();
 
+  const isRight = isRightToLeft();
+  // Arabic letters hold on to each other.
+  const spacing = (pixels: number) => (c.letterSpacing = `${isRight ? 0 : pixels}px`);
+  c.direction = isRight ? "rtl" : "ltr";
   c.textAlign = "center";
-  c.font = `600 150px ${FONT}`;
-  c.letterSpacing = "-7px";
+  c.font = `600 150px ${FONTS}`;
+  spacing(-7);
   c.fillStyle = gradient(
     c.createLinearGradient(0, 890, 0, 1010),
     [0.1, "#ffffff"],
     [0.5, "#d4d4d9"],
     [1, "#8a8a90"],
   );
-  c.fillText(`${done} of ${all}`, MIDDLE, 1000);
-  c.font = `500 46px ${FONT}`;
-  c.letterSpacing = "-1px";
+  c.fillText(t.insights.cardNumber(done, all), MIDDLE, 1000);
+  c.font = `500 46px ${FONTS}`;
+  spacing(-1);
   c.fillStyle = "rgba(245,245,247,.68)";
-  c.fillText("signals done this week", MIDDLE, 1080);
+  c.fillText(t.insights.cardLine, MIDDLE, isRight ? 1108 : 1080);
 
-  const line = "Made with Orb";
-  c.font = `500 34px ${FONT}`;
-  c.letterSpacing = "0px";
+  const line = t.insights.cardMade;
+  c.font = `500 34px ${FONTS}`;
+  spacing(0);
   c.fillStyle = "rgba(245,245,247,.5)";
   const size = 46;
-  const start = MIDDLE - (size + 16 + c.measureText(line).width) / 2;
-  c.drawImage(mark, start, 1228, size, size);
-  c.textAlign = "left";
-  c.fillText(line, start + size + 16, 1263);
+  const half = (size + 16 + c.measureText(line).width) / 2;
+  c.textAlign = isRight ? "right" : "left";
+  if (isRight) {
+    c.drawImage(mark, MIDDLE + half - size, 1228, size, size);
+    c.fillText(line, MIDDLE + half - size - 16, 1263);
+  } else {
+    c.drawImage(mark, MIDDLE - half, 1228, size, size);
+    c.fillText(line, MIDDLE - half + size + 16, 1263);
+  }
 }

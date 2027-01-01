@@ -1,18 +1,20 @@
 import { useState } from "react";
-import { duration, useAction, useBackend } from "../../core/backend";
+import { useAction, useBackend } from "../../core/backend";
+import { duration } from "../../core/dates";
 import { Choices, DayScreen } from "../../core/DayScreen";
+import { t } from "../../core/i18n";
 import { Habits, type Habit } from "../habits/Habits";
 import { useName, withName } from "../profile/profile";
 import type { DayState } from "../signals/types";
 import type { DayUsage } from "../usage/types";
 import "./evening.css";
 
-const OUTCOMES = [
-  { value: "done", label: "Done" },
-  { value: "tomorrow", label: "Tomorrow" },
-  { value: "delete", label: "Delete" },
-] as const;
-type Outcome = (typeof OUTCOMES)[number]["value"];
+type Outcome = "done" | "tomorrow" | "delete";
+const possible = (): { value: Outcome; label: string }[] => [
+  { value: "done", label: t.done },
+  { value: "tomorrow", label: t.tomorrow },
+  { value: "delete", label: t.delete },
+];
 type Then = "shutdown" | "sleep" | "nothing";
 
 export function Evening() {
@@ -41,8 +43,8 @@ function Form({ state, habits }: { state: DayState; habits: Habit[] }) {
 
   const done = signals.filter(({ id }) => outcomes[id] === "done").length;
   const recap = [
-    signals.length > 0 && `${done} of ${signals.length} signals done`,
-    usage && `${duration(usage.active)} at the screen`,
+    signals.length > 0 && t.signals.progress(done, signals.length),
+    usage && t.evening.atTheScreen(duration(usage.active)),
   ].filter(Boolean);
 
   const save = async (then: Then) => {
@@ -57,17 +59,23 @@ function Form({ state, habits }: { state: DayState; habits: Habit[] }) {
   };
 
   return (
-    <DayScreen title={`${withName("How was today", useName())}?`} day={day} detail={recap.join(", ")}>
+    <DayScreen
+      title={t.evening.question(withName(t.evening.title, useName()))}
+      day={day}
+      detail={recap.join(t.comma)}
+    >
       <div className="evening">
         <section>
-          <h2>Signals</h2>
-          {signals.length === 0 && <p className="hint">You entered no signals today.</p>}
+          <h2>{t.signals.title}</h2>
+          {signals.length === 0 && <p className="hint">{t.evening.noSignals}</p>}
           {signals.map(({ id, text }) => (
             <fieldset key={id}>
-              <legend>{text}</legend>
+              <legend>
+                <bdi>{text}</bdi>
+              </legend>
               <Choices
                 name={`signal-${id}`}
-                options={OUTCOMES}
+                options={possible()}
                 value={outcomes[id]}
                 onChange={(value) => setOutcomes((all) => ({ ...all, [id]: value }))}
               />
@@ -82,13 +90,13 @@ function Form({ state, habits }: { state: DayState; habits: Habit[] }) {
         {error && <p role="alert">{error}</p>}
         <div className="buttons">
           <button className="primary" disabled={saving} onClick={() => void save("shutdown")}>
-            Save and shut down
+            {t.evening.shutDown}
           </button>
           <button className="secondary" disabled={saving} onClick={() => void save("sleep")}>
-            Save and sleep
+            {t.evening.sleep}
           </button>
           <button className="secondary" disabled={saving} onClick={() => void save("nothing")}>
-            Save only
+            {t.evening.saveOnly}
           </button>
         </div>
       </div>

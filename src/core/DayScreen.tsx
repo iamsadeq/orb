@@ -1,13 +1,20 @@
 import type { ReactNode } from "react";
 import logo from "../logo.svg";
 import { TitleBar } from "./TitleBar";
-import { dayName } from "./backend";
+import { dayName } from "./dates";
 import "./day-screen.css";
 
-type DayScreenProps = { title: string; day: string; detail?: string; children: ReactNode };
+type DayScreenProps = {
+  title: string;
+  day: string;
+  detail?: string;
+  /** More about the day, under its date. */
+  notes?: ReactNode;
+  children: ReactNode;
+};
 
 /** The layout of the morning and evening windows. */
-export function DayScreen({ title, day, detail, children }: DayScreenProps) {
+export function DayScreen({ title, day, detail, notes, children }: DayScreenProps) {
   return (
     <div className="day-screen">
       <TitleBar />
@@ -16,6 +23,7 @@ export function DayScreen({ title, day, detail, children }: DayScreenProps) {
         <h1>{title}</h1>
         <p>{dayName(day)}</p>
         {detail && <p>{detail}</p>}
+        {notes}
       </aside>
       <main>{children}</main>
     </div>

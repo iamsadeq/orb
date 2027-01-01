@@ -20,7 +20,7 @@
   min-width: 0;
   padding: 9px 0;
   font-weight: 400;
-  text-align: left;
+  text-align: start;
   overflow-wrap: anywhere;
   background: none;
 }
@@ -37,6 +37,7 @@
 
 /* On top of the text instead of beside it: a narrow column needs the room. */
 .task {
+  --minutes-width: calc(var(--time-width) - 16px);
   position: relative;
   transition:
     opacity 0.3s,
@@ -50,9 +51,9 @@
 
 .task .row-actions {
   position: absolute;
-  right: 74px;
-  padding-left: 18px;
-  background: linear-gradient(90deg, transparent, var(--bg) 18px);
+  inset-inline-end: calc(var(--minutes-width) + 6px);
+  padding-inline-start: 18px;
+  background: linear-gradient(var(--to-end), transparent, var(--bg) 18px);
   pointer-events: none;
 }
 
@@ -64,12 +65,12 @@
 .task .minutes {
   flex: none;
   justify-content: flex-end;
-  min-width: 68px;
+  min-width: var(--minutes-width);
   height: 26px;
   padding: 0 6px;
   font: 500 12px/26px var(--font-mono);
   color: var(--ink-3);
-  text-align: right;
+  text-align: end;
 }
 
 .task .minutes:hover {
@@ -107,7 +108,7 @@
   padding: 0;
   font-weight: 400;
   color: var(--ink-3);
-  text-align: left;
+  text-align: start;
   background: none;
 }
 

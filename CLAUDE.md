@@ -1,6 +1,6 @@
 # Orb
 
-Windows için yerel, kişisel uygulama. Tek kullanıcı: ben. İçinde masaüstü widget'ı, günlük 3 sinyal, yapılacaklar, ekran süresi ve alışkanlık takibi var. Hepsi tek uygulamanın bölümleri. İleride yeni bölümler eklenecek.
+Windows için yerel, kişisel uygulama. Tek kullanıcı: ben. İçinde masaüstü widget'ı, günlük sinyaller (baştan 3), yapılacaklar, takvim, ekran süresi ve alışkanlık takibi var. Hepsi tek uygulamanın bölümleri. İleride yeni bölümler eklenecek.
 
 Ne yapılacağı ve aşamalar: `SPEC.md`. Görünüm: `tasarim/`.
 
@@ -22,7 +22,9 @@ Ne yapılacağı ve aşamalar: `SPEC.md`. Görünüm: `tasarim/`.
 ## Çalışma şekli
 
 - Benimle Türkçe ve sade konuş, "siz" diye hitap et.
-- Arayüz metinleri İngilizce. Kod, dosya ve değişken adları da İngilizce.
+- Arayüz dört dilde: İngilizce, Türkçe, Arapça, Farsça. Metinler sadece `src/core/i18n/` içindedir, tepsi ve kapatma metinleri `src-tauri/src/core/language.rs` içinde. Yeni metni dört dile birden ekle. Rust hataları cümle değil kod döner, cümlesi `problems` içindedir.
+- Arapça ve Farsça sağdan sola yazılır: CSS'te `left`/`right` yerine `inline-start`/`inline-end` kullan.
+- Kod, dosya ve değişken adları İngilizce.
 - `SPEC.md` içindeki aşamaları sırayla yap. Bir aşamanın testleri geçmeden sonrakine başlama.
 - Her aşamanın sonunda dur. Benim bilgisayarda deneyeceğim adımları kısa liste olarak ver ve cevabımı bekle.
 - Her aşama bitince git commit at.

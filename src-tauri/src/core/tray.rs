@@ -1,18 +1,21 @@
 use tauri::{
-    AppHandle, Manager,
+    AppHandle, Manager, Wry,
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
 
-use super::{clock, db::Db};
+use super::{clock, db::Db, language, log};
 use crate::modules::{dashboard, day_end, signals};
 
-pub fn create(app: &AppHandle) -> tauri::Result<()> {
-    let open = MenuItem::with_id(app, "open", "Open Orb", true, None::<&str>)?;
-    let edit = MenuItem::with_id(app, "signals", "Today's signals", true, None::<&str>)?;
-    let end = MenuItem::with_id(app, "end-day", "End day", true, None::<&str>)?;
+const ID: &str = "main";
+
+fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
+    let texts = language::texts(app);
+    let open = MenuItem::with_id(app, "open", texts.open, true, None::<&str>)?;
+    let edit = MenuItem::with_id(app, "signals", texts.signals, true, None::<&str>)?;
+    let end = MenuItem::with_id(app, "end-day", texts.end_day, true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
-    let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", texts.quit, true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&open, &edit, &end])?;
     if cfg!(debug_assertions) {
         menu.append(&MenuItem::with_id(
@@ -24,10 +27,23 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         )?)?;
     }
     menu.append_items(&[&separator, &quit])?;
+    Ok(menu)
+}
 
-    let mut tray = TrayIconBuilder::with_id("main")
+/// After the language was changed.
+pub fn translate(app: &AppHandle) {
+    let Some(tray) = app.tray_by_id(ID) else {
+        return;
+    };
+    if let Err(error) = menu(app).and_then(|menu| tray.set_menu(Some(menu))) {
+        log::error("tray menu", error);
+    }
+}
+
+pub fn create(app: &AppHandle) -> tauri::Result<()> {
+    let mut tray = TrayIconBuilder::with_id(ID)
         .tooltip(app.package_info().name.as_str())
-        .menu(&menu)
+        .menu(&menu(app)?)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {
             "open" => dashboard::open(app),

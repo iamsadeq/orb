@@ -4,15 +4,41 @@
 }
 
 .settings h2 {
+  margin: 26px 4px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.settings h3 {
+  margin: 0;
   font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.settings .about {
+  margin: 18px 4px 0;
 }
 
 .settings .hint {
   overflow-wrap: anywhere;
 }
 
-.settings section {
-  padding: 18px 0;
+/* One card for each group, one row for each choice. */
+.settings .rows {
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background:
+    var(--card) padding-box,
+    var(--edge) border-box;
+}
+
+.settings .rows > * {
+  padding: 16px 20px;
+}
+
+.settings .rows > * + * {
   border-top: 1px solid var(--line);
 }
 
@@ -25,6 +51,14 @@
 
 .settings .row > :first-child {
   max-width: 400px;
+}
+
+.settings .numbers .choices {
+  grid-auto-columns: 52px;
+}
+
+.settings .numbers .choices span {
+  padding: 0;
 }
 
 .settings .control {
@@ -61,6 +95,28 @@
   box-sizing: border-box;
   width: 78px;
   text-align: center;
+}
+
+.settings summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.settings summary > span {
+  flex: 1;
+}
+
+.settings summary .icon {
+  width: 14px;
+  color: var(--ink-3);
+  transition: rotate 0.3s var(--ease);
+}
+
+.settings [open] > summary .icon {
+  rotate: var(--to-end);
 }
 
 .settings ul {

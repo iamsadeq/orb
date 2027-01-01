@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import logo from "../logo.svg";
+import { t } from "./i18n";
 import "./title-bar.css";
 
 const PATHS = {
@@ -40,11 +41,13 @@ export function TitleBar({ children }: { children?: ReactNode }) {
       </div>
       {children}
       <div className="window-buttons">
-        {button("minimize", "Minimize", () => void getCurrentWindow().minimize())}
-        {button(maximized ? "restore" : "maximize", maximized ? "Restore" : "Maximize", () =>
-          void getCurrentWindow().toggleMaximize(),
+        {button("minimize", t.window.minimize, () => void getCurrentWindow().minimize())}
+        {button(
+          maximized ? "restore" : "maximize",
+          maximized ? t.window.restore : t.window.maximize,
+          () => void getCurrentWindow().toggleMaximize(),
         )}
-        {button("close", "Close", () => void getCurrentWindow().close())}
+        {button("close", t.window.close, () => void getCurrentWindow().close())}
       </div>
     </header>
   );

@@ -1,5 +1,6 @@
 //! One folder per section: its tables, its commands, its windows.
 
+pub mod calendar;
 pub mod dashboard;
 pub mod day_end;
 pub mod focus;

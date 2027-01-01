@@ -3,7 +3,9 @@ import { Empty } from "../../core/Empty";
 import { Check } from "../../core/Check";
 import { IconButton } from "../../core/Icon";
 import { PageHead } from "../../core/PageHead";
-import { addDays, dayName, duration, timeOfDay, useBackend } from "../../core/backend";
+import { useBackend } from "../../core/backend";
+import { addDays, dayName, duration, timeOfDay } from "../../core/dates";
+import { t } from "../../core/i18n";
 import type { Signal } from "../signals/types";
 import { Apps, Legend } from "../usage/Apps";
 import { Ribbon } from "../usage/Ribbon";
@@ -31,29 +33,34 @@ export function History({ today, start }: HistoryProps) {
         title={dayName(day)}
         detail={
           wasUsed
-            ? `${duration(usage.active)} at the computer, from ${timeOfDay(from)} to ${timeOfDay(to)}, ${duration(usage.idle)} idle`
-            : "No screen time"
+            ? t.history.detail(
+                duration(usage.active),
+                timeOfDay(from),
+                timeOfDay(to),
+                duration(usage.idle),
+              )
+            : t.history.noTime
         }
       >
         <div className="day-buttons">
           <IconButton
             icon="left"
-            label="Day before"
+            label={t.history.before}
             disabled={day <= (first ?? today)}
             onClick={() => setDay(addDays(day, -1))}
           />
           <IconButton
             icon="right"
-            label="Day after"
+            label={t.history.after}
             disabled={day >= today}
             onClick={() => setDay(addDays(day, 1))}
           />
         </div>
       </PageHead>
       {wasUsed && (
-        <section className="history-day" aria-label="The day">
+        <section className="history-day" aria-label={t.history.theDay}>
           <div className="section-head">
-            <h2>The day</h2>
+            <h2>{t.history.theDay}</h2>
             <Legend groups={byGroup(usage.apps).map(({ group }) => group)} />
           </div>
           <Ribbon day={day} timeline={timeline} now={day === today ? Date.now() : undefined} />
@@ -66,8 +73,8 @@ export function History({ today, start }: HistoryProps) {
       ) : signals.length > 0 ? (
         <Signals signals={signals} />
       ) : (
-        <Empty picture="history" title="Nothing was recorded on this day">
-          Orb counts while this computer is on and in use.
+        <Empty picture="history" title={t.history.emptyTitle}>
+          {t.history.emptyText}
         </Empty>
       )}
       {error && <p role="alert">{error}</p>}
@@ -77,15 +84,15 @@ export function History({ today, start }: HistoryProps) {
 
 function Signals({ signals }: { signals: Signal[] }) {
   return (
-    <section className="history-signals" aria-label="Signals">
-      <h2>Signals</h2>
-      {signals.length === 0 && <p className="hint">No signals on this day.</p>}
+    <section className="history-signals" aria-label={t.signals.title}>
+      <h2>{t.signals.title}</h2>
+      {signals.length === 0 && <p className="hint">{t.history.noSignals}</p>}
       <ul>
         {signals.map(({ id, text, done }) => (
           <li key={id}>
             <Check done={done} />
-            <span>{text}</span>
-            {!done && <span className="open">Not done</span>}
+            <bdi>{text}</bdi>
+            {!done && <span className="open">{t.notDone}</span>}
           </li>
         ))}
       </ul>

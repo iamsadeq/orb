@@ -1,12 +1,20 @@
 import { useId } from "react";
+import { t } from "./i18n";
 import "./orb.css";
 
-/** One for each signal, clockwise from the top right. */
-export const ARCS = [
-  "M294.7 100.8 A160 160 0 0 1 409.8 300.1",
-  "M371.1 367.1 A160 160 0 0 1 140.9 367.1",
-  "M102.2 300.1 A160 160 0 0 1 217.3 100.8",
-];
+/** One for each signal, clockwise from the top right. Three make the logo. */
+export function arcs(count: number) {
+  const gap = Math.min(28, 200 / count);
+  const size = 360 / count - gap;
+  const point = (degrees: number) => {
+    const angle = (degrees * Math.PI) / 180;
+    return [Math.cos(angle), Math.sin(angle)].map((side) => (256 + 160 * side).toFixed(1)).join(" ");
+  };
+  return Array.from({ length: count }, (_, index) => {
+    const start = (360 / count) * index + gap / 2 - 90;
+    return `M${point(start)} A160 160 0 ${size > 180 ? 1 : 0} 1 ${point(start + size)}`;
+  });
+}
 
 /** The logo, whose arcs light up as the signals are done. */
 export function Orb({ done }: { done: boolean[] }) {
@@ -18,7 +26,7 @@ export function Orb({ done }: { done: boolean[] }) {
       className={all ? "orb all" : "orb"}
       viewBox="62 62 388 388"
       role="img"
-      aria-label={`${count} of ${done.length} signals done`}
+      aria-label={t.signals.progress(count, done.length)}
     >
       <defs>
         <linearGradient id={`${id}lit`} gradientUnits="userSpaceOnUse" x1="0" y1="90" x2="0" y2="420">
@@ -45,8 +53,8 @@ export function Orb({ done }: { done: boolean[] }) {
       </defs>
       <circle className="glow" cx="256" cy="256" r="194" fill={`url(#${id}glow)`} />
       <g className="arcs">
-        {ARCS.map((path, index) => (
-          <g key={path}>
+        {arcs(done.length).map((path, index) => (
+          <g key={index}>
             <path className="arc" d={path} />
             <path
               className={done[index] ? "arc lit on" : "arc lit"}

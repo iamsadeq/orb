@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { Icon } from "../../core/Icon";
-import { duration, useAction } from "../../core/backend";
+import { useAction } from "../../core/backend";
+import { duration } from "../../core/dates";
+import { t } from "../../core/i18n";
 import { AppIcon } from "./AppIcon";
 import { byGroup, GROUPS, groupColor, groupTitle, type DayUsage, type Group } from "./types";
 import "./apps.css";
@@ -15,7 +17,7 @@ function Swatch({ group }: { group: Group }) {
 export function Legend({ groups }: { groups: Group[] }) {
   return (
     <span className="legend aside">
-      {GROUPS.filter(({ group }) => groups.includes(group)).map(({ group }) => (
+      {GROUPS.filter((group) => groups.includes(group)).map((group) => (
         <span key={group}>
           <Swatch group={group} />
           {groupTitle(group)}
@@ -36,12 +38,12 @@ export function Apps({ usage, children }: { usage: DayUsage; children?: ReactNod
 
   return (
     <div className="pair">
-      <section className="apps" aria-label="Apps">
+      <section className="apps" aria-label={t.usage.apps}>
         <div className="section-head">
-          <h2>Apps</h2>
+          <h2>{t.usage.apps}</h2>
           {apps.some((app) => app.id !== null) && (
             <button className="text-button aside" onClick={() => setChoosing(!choosing)}>
-              {choosing ? "Done" : "Change groups"}
+              {choosing ? t.done : t.usage.changeGroups}
             </button>
           )}
         </div>
@@ -50,11 +52,11 @@ export function Apps({ usage, children }: { usage: DayUsage; children?: ReactNod
             <li key={id ?? "rest"}>
               <AppIcon id={id} name={name} />
               <span className="name" title={name}>
-                {id === null ? "Under a minute each" : name}
+                {id === null ? t.usage.rest : <bdi>{name}</bdi>}
               </span>
               {choosing && id !== null ? (
                 <select
-                  aria-label={`Group of ${name}`}
+                  aria-label={t.usage.groupOf(name)}
                   value={group}
                   onChange={(event) =>
                     void run("usage_set_group", { name, group: event.target.value })
@@ -65,9 +67,9 @@ export function Apps({ usage, children }: { usage: DayUsage; children?: ReactNod
                     {groupTitle(group)}
                   </button>
                   {GROUPS.map((choice) => (
-                    <option key={choice.group} value={choice.group}>
-                      <Swatch group={choice.group} />
-                      {choice.title}
+                    <option key={choice} value={choice}>
+                      <Swatch group={choice} />
+                      {groupTitle(choice)}
                     </option>
                   ))}
                 </select>
@@ -87,7 +89,7 @@ export function Apps({ usage, children }: { usage: DayUsage; children?: ReactNod
         </ul>
         {apps.length > SHORT_LIST && (
           <button className="text-button more" onClick={() => setAll(!all)}>
-            {all ? "Show fewer" : `Show all ${apps.length}`}
+            {all ? t.usage.fewer : t.usage.showAll(apps.length)}
           </button>
         )}
         {error && <p role="alert">{error}</p>}
@@ -95,8 +97,8 @@ export function Apps({ usage, children }: { usage: DayUsage; children?: ReactNod
       <div className="beside">
         {children}
         {groups.length > 0 && (
-          <section className="groups" aria-label="Where it went">
-            <h2>Where it went</h2>
+          <section className="groups" aria-label={t.usage.whereTitle}>
+            <h2>{t.usage.whereTitle}</h2>
             <div className="bar" aria-hidden="true">
               {groups.map(({ group, minutes }) => (
                 <span key={group} style={{ flexGrow: minutes, background: groupColor(group) }} />
@@ -110,7 +112,7 @@ export function Apps({ usage, children }: { usage: DayUsage; children?: ReactNod
                   </span>
                   <span>{groupTitle(group)}</span>
                   <span className="time">{duration(minutes)}</span>
-                  <span className="share">{Math.round((minutes / active) * 100)}%</span>
+                  <span className="share">{t.digits(`${Math.round((minutes / active) * 100)}%`)}</span>
                 </li>
               ))}
             </ul>

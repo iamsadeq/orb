@@ -1,5 +1,7 @@
 import { Icon } from "../../core/Icon";
-import { addDays, dayName, useAction, useBackend } from "../../core/backend";
+import { useAction, useBackend } from "../../core/backend";
+import { addDays, dayName } from "../../core/dates";
+import { t } from "../../core/i18n";
 import { HabitIcon } from "./HabitIcon";
 import { Streak } from "./Streak";
 import type { AllHabits } from "./types";
@@ -17,22 +19,22 @@ export function TodayHabits({ onAll }: { onAll: () => void }) {
   const done = habits.filter(({ days }) => days.includes(today)).length;
 
   return (
-    <section className="today-habits" aria-label="Habits">
+    <section className="today-habits" aria-label={t.habits.title}>
       <div className="section-head">
-        <h2>Habits</h2>
+        <h2>{t.habits.title}</h2>
         {habits.length > 0 && (
           <span className="hint">
-            {done === habits.length ? "All done today" : `${done} of ${habits.length} done today`}
+            {done === habits.length ? t.habits.allDone : t.habits.progress(done, habits.length)}
           </span>
         )}
         <button className="text-button aside" onClick={onAll}>
-          {habits.length > 0 ? "All habits" : "Open habits"}
+          {habits.length > 0 ? t.habits.all : t.habits.open}
         </button>
       </div>
       {habits.length === 0 ? (
         <button className="first-habit" onClick={onAll}>
           <Icon name="plus" />
-          Add your first habit
+          {t.habits.first}
         </button>
       ) : (
         <ul>
@@ -43,13 +45,15 @@ export function TodayHabits({ onAll }: { onAll: () => void }) {
               <li key={id}>
                 <button
                   aria-pressed={isDone}
-                  aria-label={`${name}, today`}
+                  aria-label={t.habits.today(name)}
                   onClick={() => void run("habits_set_done", { id, day: today, done: !isDone })}
                 >
                   <span className="habit-mark">
                     <HabitIcon icon={icon} name={name} />
                   </span>
-                  <span className="name">{name}</span>
+                  <span className="name" title={name}>
+                    <bdi>{name}</bdi>
+                  </span>
                   <span className="week" aria-hidden="true">
                     {week.map((day) => (
                       <i key={day} className={logged.has(day) ? "on" : ""} title={dayName(day)} />

@@ -65,7 +65,8 @@ export function play(sound: Sound) {
 
 /** What is heard after a command of the pages has worked. */
 export function playAfter(command: string, args?: Record<string, unknown>) {
-  if (command === "tasks_add" || command === "habits_add") play("add");
+  if (["tasks_add", "habits_add", "calendar_save"].includes(command)) play("add");
+  if (command === "tasks_to_signal") play("habit");
   if (!args?.done) return;
   if (command === "tasks_set_done") play("done");
   if (command === "habits_set_done") play("habit");

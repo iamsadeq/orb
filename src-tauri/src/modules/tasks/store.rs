@@ -2,9 +2,12 @@ use chrono::Utc;
 use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
 
-use crate::core::{
-    clock,
-    migrations::{Migration, ModuleMigrations},
+use crate::{
+    core::{
+        clock,
+        migrations::{Migration, ModuleMigrations},
+    },
+    modules::signals::store as signals,
 };
 
 /// Nobody plans a longer task for one day.
@@ -108,15 +111,47 @@ pub fn set_minutes(conn: &Connection, id: i64, minutes: Option<i64>) -> rusqlite
     Ok(())
 }
 
-/// "Edit photos 1h 30m" becomes "Edit photos" and 90. Also understands "45 min".
+/// Nothing changes if the day has no room for another signal.
+pub fn to_signal(conn: &mut Connection, day: &str, id: i64) -> rusqlite::Result<Option<i64>> {
+    let tx = conn.transaction()?;
+    let text: String = tx.query_row(
+        "SELECT text FROM tasks WHERE id = ?1 AND deleted_at IS NULL",
+        [id],
+        |row| row.get(0),
+    )?;
+    let Some(signal) = signals::add(&tx, day, &text)? else {
+        return Ok(None);
+    };
+    set_deleted(&tx, id, true)?;
+    tx.commit()?;
+    Ok(Some(signal))
+}
+
+pub fn from_signal(
+    conn: &mut Connection,
+    day: &str,
+    signal: i64,
+    task: Option<i64>,
+) -> rusqlite::Result<()> {
+    let tx = conn.transaction()?;
+    let text = signals::remove(&tx, day, signal)?;
+    match task {
+        Some(id) => set_deleted(&tx, id, false)?,
+        None => add(&tx, List::Today, &text)?,
+    }
+    tx.commit()
+}
+
+/// "Edit photos 1h 30m" becomes "Edit photos" and 90. Also understands "45 min"
+/// and the other languages of the app.
 fn split_minutes(text: &str) -> (&str, Option<i64>) {
     let plain = (text, None);
     let Some((rest, last)) = last_word(text) else {
         return plain;
     };
     // The unit may be a word of its own.
-    let (rest, number, unit) = if last.starts_with(|c: char| c.is_ascii_digit()) {
-        let end = last.find(|c: char| !c.is_ascii_digit());
+    let (rest, number, unit) = if last.starts_with(|c: char| digit(c).is_some()) {
+        let end = last.find(|c: char| digit(c).is_none());
         let (number, unit) = last.split_at(end.unwrap_or(last.len()));
         (rest, number, unit)
     } else {
@@ -125,13 +160,21 @@ fn split_minutes(text: &str) -> (&str, Option<i64>) {
             None => return plain,
         }
     };
-    let (Ok(number), false) = (number.parse::<i64>(), rest.is_empty()) else {
+    let number: Option<String> = number.chars().map(digit).collect();
+    let number = number.and_then(|number| number.parse::<i64>().ok());
+    let (Some(number), false) = (number, rest.is_empty()) else {
         return plain;
     };
     let minutes = match unit.to_lowercase().as_str() {
         // More than that is rather "Swim 400m".
-        "m" | "min" | "mins" | "minutes" | "dk" | "dakika" if number <= 240 => number,
-        "h" | "hr" | "hour" | "hours" | "sa" | "saat" => number.saturating_mul(60),
+        "m" | "min" | "mins" | "minutes" | "dk" | "dakika" | "د" | "دقيقة" | "دقائق" | "دقیقه"
+            if number <= 240 =>
+        {
+            number
+        }
+        "h" | "hr" | "hour" | "hours" | "sa" | "saat" | "س" | "ساعة" | "ساعات" | "ساعت" => {
+            number.saturating_mul(60)
+        }
         _ => return plain,
     };
     if !(1..=MAX_MINUTES).contains(&minutes) {
@@ -146,6 +189,17 @@ fn split_minutes(text: &str) -> (&str, Option<i64>) {
         }
         _ => (rest, Some(minutes)),
     }
+}
+
+/// Arabic and Persian have digits of their own.
+fn digit(c: char) -> Option<char> {
+    let value = match c {
+        '0'..='9' => return Some(c),
+        '٠'..='٩' => c as u32 - '٠' as u32,
+        '۰'..='۹' => c as u32 - '۰' as u32,
+        _ => return None,
+    };
+    char::from_digit(value, 10)
 }
 
 /// Everything before the last word, and that word.
@@ -215,7 +269,7 @@ pub fn set_done(conn: &Connection, day: &str, id: i64, done: bool) -> rusqlite::
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::core::migrations;
+    use crate::core::{migrations, settings};
 
     fn texts(conn: &Connection, list: List) -> Vec<String> {
         let tasks = of_list(conn, list, "2027-01-01").unwrap();
@@ -246,6 +300,39 @@ mod tests {
     }
 
     #[test]
+    fn a_task_becomes_a_signal_and_comes_back() {
+        const DAY: &str = "2027-01-01";
+        let mut conn = Connection::open_in_memory().unwrap();
+        let modules = [settings::MIGRATIONS, signals::MIGRATIONS, MIGRATIONS];
+        migrations::run(&mut conn, &modules).unwrap();
+        for text in ["a", "b 20m", "c", "d"] {
+            add(&conn, List::Today, text).unwrap();
+        }
+        let signals = |conn: &Connection| -> Vec<String> {
+            let signals = signals::signals_of(conn, DAY).unwrap();
+            signals.into_iter().map(|signal| signal.text).collect()
+        };
+
+        let signal = to_signal(&mut conn, DAY, 2).unwrap().unwrap();
+        assert_eq!(texts(&conn, List::Today), ["a", "c", "d"]);
+        assert_eq!(signals(&conn), ["b"]);
+        from_signal(&mut conn, DAY, signal, Some(2)).unwrap();
+        assert_eq!(texts(&conn, List::Today), ["a", "b", "c", "d"]);
+        assert!(signals(&conn).is_empty());
+
+        for id in [1, 2, 3] {
+            assert!(to_signal(&mut conn, DAY, id).unwrap().is_some());
+        }
+        assert_eq!(to_signal(&mut conn, DAY, 4).unwrap(), None);
+        assert_eq!(texts(&conn, List::Today), ["d"]);
+
+        let first = signals::signals_of(&conn, DAY).unwrap()[0].id;
+        from_signal(&mut conn, DAY, first, None).unwrap();
+        assert_eq!(texts(&conn, List::Today), ["d", "a"]);
+        assert_eq!(signals(&conn), ["b", "c"]);
+    }
+
+    #[test]
     fn a_time_at_the_end_is_the_length_of_the_task() {
         for (typed, text, minutes) in [
             ("Edit photos 30m", "Edit photos", Some(30)),
@@ -253,6 +340,10 @@ mod tests {
             ("Edit photos 2h", "Edit photos", Some(120)),
             ("Edit photos 1h 30m", "Edit photos", Some(90)),
             ("Çekim planı 20 dk", "Çekim planı", Some(20)),
+            ("ویرایش عکس ۳۰ دقیقه", "ویرایش عکس", Some(30)),
+            ("ویرایش عکس ۱ ساعت ۳۰ دقیقه", "ویرایش عکس", Some(90)),
+            ("تعديل الصور ٤٥ د", "تعديل الصور", Some(45)),
+            ("تعديل الصور 2 ساعة", "تعديل الصور", Some(120)),
             ("Read chapter 4", "Read chapter 4", None),
             ("Print 3 photos", "Print 3 photos", None),
             ("30m", "30m", None),

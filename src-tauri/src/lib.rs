@@ -7,12 +7,12 @@ use tauri::{AppHandle, Manager, RunEvent, WindowEvent};
 
 use crate::{
     core::{
-        autostart, db::Db, dialog, log, migrations::ModuleMigrations, recovery, settings, theme,
-        ticker, tray,
+        autostart, db::Db, dialog, language, log, migrations::ModuleMigrations, recovery, settings,
+        theme, ticker, tray,
     },
     modules::{
-        dashboard, day_end, focus, focus::Focus, habits, insights, preferences, profile, signals,
-        tasks, usage, usage::Usage, widget, widget::Widget,
+        calendar, dashboard, day_end, focus, focus::Focus, habits, insights, preferences, profile,
+        signals, tasks, usage, usage::Usage, widget, widget::Widget,
     },
 };
 
@@ -28,6 +28,7 @@ const MODULES: &[ModuleMigrations] = &[
     tasks::MIGRATIONS,
     habits::MIGRATIONS,
     usage::MIGRATIONS,
+    calendar::MIGRATIONS,
 ];
 
 /// Errors of the pages, so that they end up in the same file.
@@ -97,6 +98,7 @@ pub fn run() {
             signals::signals_set_done,
             signals::signals_review,
             signals::signals_save,
+            signals::signals_set_limit,
             signals::signals_later,
             signals::signals_open,
             habits::habits_today,
@@ -114,6 +116,8 @@ pub fn run() {
             tasks::tasks_board,
             tasks::tasks_edit,
             tasks::tasks_set_minutes,
+            tasks::tasks_to_signal,
+            tasks::tasks_from_signal,
             tasks::tasks_move,
             tasks::tasks_set_deleted,
             usage::usage_today,
@@ -124,6 +128,11 @@ pub fn run() {
             usage::usage_first_day,
             usage::usage_set_group,
             usage::usage_icon,
+            calendar::calendar_plans,
+            calendar::calendar_save,
+            calendar::calendar_set_deleted,
+            calendar::calendar_options,
+            calendar::calendar_set_options,
             focus::focus_session,
             focus::focus_set,
             insights::insights_save_image,
@@ -137,6 +146,7 @@ pub fn run() {
             preferences::preferences_open_folder,
             profile::profile,
             profile::profile_set_name,
+            profile::profile_set_language,
             profile::profile_set_theme,
             profile::profile_set_sounds,
             widget::widget_config,
@@ -182,6 +192,7 @@ pub fn run() {
 }
 
 fn fail(error: &dyn std::fmt::Display) -> ! {
-    dialog::fatal(&format!("Orb could not start.\n\n{error}"));
+    let cannot_start = language::of_windows().texts().cannot_start;
+    dialog::fatal(&format!("{cannot_start}\n\n{error}"));
     std::process::exit(1);
 }

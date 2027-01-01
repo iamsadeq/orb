@@ -1,4 +1,5 @@
 import { useBackend } from "../../core/backend";
+import { t } from "../../core/i18n";
 import { TaskList, timeLeft, useTasks } from "./TaskList";
 import type { Task } from "./types";
 
@@ -10,16 +11,16 @@ export function TodayTasks() {
   const done = tasks.filter((task) => task.done).length;
 
   return (
-    <section aria-label="Tasks today">
+    <section aria-label={t.tasks.today}>
       <div className="section-head">
-        <h2>Tasks today</h2>
+        <h2>{t.tasks.today}</h2>
         <span className="aside">{timeLeft(tasks)}</span>
       </div>
       {tasks.length > 0 && (
         <div
           className="task-progress"
           role="img"
-          aria-label={`${done} of ${tasks.length} tasks done`}
+          aria-label={t.tasks.progress(done, tasks.length)}
         >
           <span style={{ width: `${(done / tasks.length) * 100}%` }} />
         </div>

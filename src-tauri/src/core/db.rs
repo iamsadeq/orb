@@ -87,7 +87,7 @@ impl Db {
         let text = |e: rusqlite::Error| e.to_string();
         let names = backup::names(&self.dir).map_err(|e| e.to_string())?;
         if !names.iter().any(|known| known == name) {
-            return Err("This backup is no longer there.".to_owned());
+            return Err("backup_gone".to_owned());
         }
         let partial = self.dir.join("restore.tmp");
         fs::copy(self.dir.join("backups").join(name), &partial).map_err(|e| e.to_string())?;
@@ -97,7 +97,7 @@ impl Db {
                 .query_row("PRAGMA quick_check(1)", [], |row| row.get(0))
                 .map_err(text)?;
             if check != "ok" {
-                return Err(format!("This backup is damaged: {check}"));
+                return Err(format!("backup_damaged: {check}"));
             }
             migrations::run(&mut source, modules).map_err(|e| e.to_string())?;
 

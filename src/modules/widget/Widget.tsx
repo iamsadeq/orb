@@ -2,8 +2,11 @@ import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type Re
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { dayName, duration, useAction, useBackend } from "../../core/backend";
+import { useAction, useBackend } from "../../core/backend";
+import { dayName, duration } from "../../core/dates";
 import { Icon } from "../../core/Icon";
+import { t } from "../../core/i18n";
+import { DayNotes } from "../calendar/DayNotes";
 import type { DayState } from "../signals/types";
 import type { DayUsage } from "../usage/types";
 import "./widget.css";
@@ -39,17 +42,19 @@ export function Widget() {
   }
 
   const done = day.signals.filter((signal) => signal.done).length;
-  const progress = `${done}/${day.signals.length}`;
+  const progress = t.digits(`${done}/${day.signals.length}`);
   const isTop = config.mode === "top";
   const collapsed = isTop && config.collapsed;
-  const summary = day.entered ? `${progress} signals done` : "No signals yet";
+  const summary = day.entered
+    ? t.widget.summary(done, day.signals.length)
+    : t.widget.none;
 
   const card = (
-    <section className="card" aria-label="Today">
+    <section className="card" aria-label={t.today}>
       <header data-tauri-drag-region>
         <h1>
-          <button title="Open Orb" onClick={() => void run("dashboard_open")}>
-            Today
+          <button title={t.widget.open} onClick={() => void run("dashboard_open")}>
+            {t.today}
           </button>
         </h1>
         {config.isTest && <span className="test">TEST</span>}
@@ -62,12 +67,13 @@ export function Widget() {
             aria-expanded={!collapsed}
             onClick={() => void run("widget_set_collapsed", { collapsed: !collapsed })}
           >
-            {collapsed ? "Expand" : "Minimize"}
+            {collapsed ? t.widget.expand : t.widget.collapse}
           </button>
         )}
       </header>
       {!collapsed && (
         <>
+          <DayNotes day={day.day} />
           {day.entered ? (
             <div className="signals">
               <ul>
@@ -82,8 +88,8 @@ export function Widget() {
               </ul>
               <button
                 className="icon-button"
-                aria-label="Edit signals"
-                title="Edit signals"
+                aria-label={t.signals.edit}
+                title={t.signals.edit}
                 onClick={() => void run("signals_open")}
               >
                 <Icon name="edit" />
@@ -92,7 +98,7 @@ export function Widget() {
           ) : (
             <button className="set-signals" onClick={() => void run("signals_open")}>
               <span className="mark" />
-              <span>Set today's signals</span>
+              <span>{t.signals.set}</span>
             </button>
           )}
           {tasks.length > 0 && (
@@ -109,9 +115,9 @@ export function Widget() {
           )}
           <AddTask onAdd={(text) => run("tasks_add", { text })} />
           <footer>
-            {usage && <span>{duration(usage.active)} active</span>}
+            {usage && <span>{t.usage.active(duration(usage.active))}</span>}
             <button className="text-button" onClick={() => void run("day_end_open")}>
-              {day.closed ? "Day ended" : "End day"}
+              {day.closed ? t.widget.dayEnded : t.todayPage.endDay}
             </button>
           </footer>
         </>
@@ -131,7 +137,7 @@ export function Widget() {
           ) : (
             <span className="mark" />
           )}
-          <span className="count">{day.entered ? progress : "Set"}</span>
+          <span className="count">{day.entered ? progress : t.widget.set}</span>
         </Strip>
       )}
     </div>
@@ -190,7 +196,7 @@ function Item({ text, done, onToggle }: ItemProps) {
     <li>
       <button className="item" aria-pressed={done} onClick={onToggle}>
         <Mark done={done} />
-        <span className="text">{text}</span>
+        <bdi className="text">{text}</bdi>
       </button>
     </li>
   );
@@ -207,11 +213,11 @@ function AddTask({ onAdd }: { onAdd: (text: string) => Promise<boolean> }) {
       <input
         value={text}
         maxLength={200}
-        aria-label="New task"
-        placeholder="Add a task"
+        aria-label={t.widget.newTask}
+        placeholder={t.widget.addTask}
         onChange={(event) => setText(event.target.value)}
       />
-      <button className="primary">Add</button>
+      <button className="primary">{t.widget.add}</button>
     </form>
   );
 }
@@ -232,7 +238,7 @@ function Strip({ open, onToggle, label, children }: StripProps) {
     <button
       className="strip"
       aria-expanded={open}
-      aria-label={`Today: ${label}`}
+      aria-label={t.widget.label(label)}
       onPointerDown={(event) => {
         if (event.button === 0) start.current = { x: event.screenX, y: event.screenY };
       }}

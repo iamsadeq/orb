@@ -27,13 +27,13 @@ pub fn insights_save_image(
     request: Request<'_>,
 ) -> Result<String, String> {
     let InvokeBody::Raw(image) = request.body() else {
-        return Err("The picture did not arrive.".to_owned());
+        return Err("picture_failed".to_owned());
     };
     if !image.starts_with(PNG) {
-        return Err("This is not a picture.".to_owned());
+        return Err("picture_failed".to_owned());
     }
     let file = image_file(&app, &db)?;
-    fs::write(&file, image).map_err(|e| format!("Could not write {}: {e}", file.display()))?;
+    fs::write(&file, image).map_err(|e| format!("cannot_write: {}: {e}", file.display()))?;
     Ok(file
         .file_name()
         .unwrap_or_default()

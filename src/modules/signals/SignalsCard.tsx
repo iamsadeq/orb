@@ -1,6 +1,7 @@
 import { Check } from "../../core/Check";
-import { IconButton } from "../../core/Icon";
+import { Icon, IconButton } from "../../core/Icon";
 import { Orb } from "../../core/Orb";
+import { t } from "../../core/i18n";
 import type { DayState } from "./types";
 import "./signals-card.css";
 
@@ -10,11 +11,11 @@ type SignalsCardProps = {
   onFocus: (signal: number) => void;
 };
 
-/** The three most important things of the day, each with its arc of the Orb. */
+/** The most important things of the day, each with its arc of the Orb. */
 export function SignalsCard({ state, run, onFocus }: SignalsCardProps) {
-  const { entered, signals } = state;
+  const { entered, signals, limit } = state;
   return (
-    <section className="signals-card" aria-label="Signals">
+    <section className="signals-card" aria-label={t.signals.title}>
       <Orb done={entered ? signals.map((signal) => signal.done) : [false, false, false]} />
       {entered ? (
         <ul>
@@ -26,27 +27,44 @@ export function SignalsCard({ state, run, onFocus }: SignalsCardProps) {
                 onClick={() => void run("signals_set_done", { id, done: !done })}
               >
                 <Check done={done} />
-                <span>{text}</span>
+                <bdi>{text}</bdi>
               </button>
               {!done && (
                 <span className="row-actions">
-                  <IconButton icon="play" label={`Focus on ${text}`} onClick={() => onFocus(id)} />
+                  <IconButton
+                    icon="signal"
+                    label={t.signals.toTask}
+                    onClick={() => void run("tasks_from_signal", { signal: id, task: null })}
+                  />
+                  <IconButton
+                    icon="play"
+                    label={t.signals.focusOn(text)}
+                    onClick={() => onFocus(id)}
+                  />
                 </span>
               )}
             </li>
           ))}
+          {signals.length < limit && (
+            <li>
+              <button className="add-signal" onClick={() => void run("signals_open")}>
+                <Icon name="plus" />
+                {t.signals.add}
+              </button>
+            </li>
+          )}
         </ul>
       ) : (
         <div className="empty">
-          <h2>What are today's 3 signals?</h2>
-          <p className="hint">The three things you want to finish today. Each one lights an arc.</p>
+          <h2>{t.signals.ask(limit)}</h2>
+          <p className="hint">{t.signals.askHint}</p>
           <button className="primary button" onClick={() => void run("signals_open")}>
-            Set today's signals
+            {t.signals.set}
           </button>
         </div>
       )}
       {entered && (
-        <IconButton icon="edit" label="Edit signals" onClick={() => void run("signals_open")} />
+        <IconButton icon="edit" label={t.signals.edit} onClick={() => void run("signals_open")} />
       )}
     </section>
   );

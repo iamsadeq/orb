@@ -62,11 +62,15 @@ button:active > .habit-mark {
 
 .today-habits ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.today-habits li {
+  max-width: 460px;
 }
 
 .today-habits li button {
@@ -75,10 +79,11 @@ button:active > .habit-mark {
   align-items: center;
   gap: 0 12px;
   width: 100%;
+  height: 100%;
   padding: 13px 14px;
   border: 1px solid transparent;
   border-radius: 16px;
-  text-align: left;
+  text-align: start;
   background:
     var(--card) padding-box,
     var(--edge) border-box;
@@ -95,12 +100,15 @@ button:active > .habit-mark {
 }
 
 .today-habits .name {
+  display: -webkit-box;
   grid-column: 2 / -1;
   overflow: hidden;
   font-size: 15px;
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .today-habits .week {

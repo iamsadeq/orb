@@ -10,7 +10,7 @@ use crate::{
     core::{
         autostart, clock,
         db::{Backup, Db},
-        events, native, settings, theme,
+        events, native, settings, theme, tray,
     },
     modules::{
         day_end::guard,
@@ -73,7 +73,7 @@ pub fn preferences_set_day_start(
     minutes: i64,
 ) -> Result<(), String> {
     if !(0..=LATEST_DAY_START).contains(&minutes) {
-        return Err("A day can start between 00:00 and 12:00.".to_owned());
+        return Err("day_start_range".to_owned());
     }
     db.with(|conn| settings::set(conn, settings::DAY_START, &minutes.to_string()))?;
     events::data_changed(&app);
@@ -88,7 +88,7 @@ pub fn preferences_set_reminder(
     from: i64,
 ) -> Result<(), String> {
     if !(0..24 * 60).contains(&from) {
-        return Err("That is not a time of day.".to_owned());
+        return Err("not_a_time".to_owned());
     }
     db.with(|conn| guard::set(conn, enabled, from))?;
     events::data_changed(&app);
@@ -102,7 +102,7 @@ pub fn preferences_set_autostart(
     enabled: bool,
 ) -> Result<(), String> {
     if cfg!(debug_assertions) {
-        return Err("The test version never starts with Windows.".to_owned());
+        return Err("test_autostart".to_owned());
     }
     if enabled {
         let exe = env::current_exe().map_err(|e| e.to_string())?;
@@ -129,6 +129,7 @@ pub fn preferences_restore(
     usage.during_restore(|| db.restore(&name, MODULES))?;
     widget::reload(&app)?;
     theme::apply(&app);
+    tray::translate(&app);
     events::data_changed(&app);
     Ok(())
 }

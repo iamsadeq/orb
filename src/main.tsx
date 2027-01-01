@@ -6,6 +6,8 @@ import "@fontsource-variable/jetbrains-mono";
 import "./styles.css";
 import { invoke } from "@tauri-apps/api/core";
 import { useBackend } from "./core/backend";
+import { setCalendar, type CalendarOptions } from "./core/dates";
+import { speak } from "./core/i18n";
 import { setSounds } from "./core/sound";
 import { Dashboard } from "./modules/dashboard/Dashboard";
 import { Evening } from "./modules/day-end/Evening";
@@ -30,9 +32,17 @@ const WELCOMES = ["main", "morning"].includes(label);
 
 function Root() {
   const { data: profile, error } = useBackend<Profile>("profile");
+  const { data: options, error: optionsError } = useBackend<CalendarOptions>("calendar_options");
   const sounds = profile?.sounds ?? false;
   useEffect(() => setSounds(sounds), [sounds]);
-  if (!profile) return error ? <p role="alert">{error}</p> : null;
+  if (!profile || !options) {
+    const problem = error ?? optionsError;
+    return problem ? <p role="alert">{problem}</p> : null;
+  }
+
+  // Everything below is drawn again with them, as nothing in between is kept.
+  speak(profile.language);
+  setCalendar(options);
   return (
     <ProfileContext value={profile}>
       {WELCOMES && profile.name === null ? <Welcome /> : <Screen />}

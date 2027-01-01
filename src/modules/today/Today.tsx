@@ -1,6 +1,8 @@
 import { Icon } from "../../core/Icon";
 import { PageHead } from "../../core/PageHead";
-import { dayName } from "../../core/backend";
+import { dayName } from "../../core/dates";
+import { t } from "../../core/i18n";
+import { DayCard } from "../calendar/DayCard";
 import { TodayHabits } from "../habits/TodayHabits";
 import { greeting, useName } from "../profile/profile";
 import { SignalsCard } from "../signals/SignalsCard";
@@ -13,39 +15,42 @@ type TodayProps = {
   run: (command: string, args?: Record<string, unknown>) => Promise<boolean>;
   onFocus: (signal: number) => void;
   onHabits: () => void;
+  onDay: (day: string) => void;
 };
 
-export function Today({ state, run, onFocus, onHabits }: TodayProps) {
+export function Today({ state, run, onFocus, onHabits, onDay }: TodayProps) {
   const { day, entered, closed, signals } = state;
   const done = signals.filter((signal) => signal.done).length;
   const next = signals.find((signal) => !signal.done);
   const name = useName();
-  const all = ["the signal is done", "both signals are done", "all three signals are done"];
   const detail = !entered
-    ? "with no signals yet"
+    ? t.todayPage.none
     : next
-      ? `with ${done} of ${signals.length} signals done`
-      : `and ${all[signals.length - 1]}`;
+      ? t.signals.progress(done, signals.length)
+      : t.todayPage.allDone(signals.length);
 
   return (
     <div>
-      <PageHead title={greeting(name)} detail={`${dayName(day)}, ${detail}`}>
+      <PageHead title={greeting(name)} detail={`${dayName(day)}${t.comma}${detail}`}>
         {next && (
           <button className="secondary button" onClick={() => onFocus(next.id)}>
             <Icon name="play" />
-            Start focus
+            {t.todayPage.focus}
           </button>
         )}
         <button
           className={entered && !closed ? "primary button" : "secondary button"}
           onClick={() => void run("day_end_open")}
         >
-          {closed ? "Day ended, change it" : "End day"}
+          {closed ? t.todayPage.changeDay : t.todayPage.endDay}
         </button>
       </PageHead>
       <div className="pair">
         <SignalsCard state={state} run={run} onFocus={onFocus} />
-        <TodayTasks />
+        <div className="beside">
+          <TodayTasks />
+          <DayCard today={day} onDay={onDay} />
+        </div>
       </div>
       <TodayHabits onAll={onHabits} />
       <ScreenTime day={day} />

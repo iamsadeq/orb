@@ -44,7 +44,7 @@ Görünüm iamsadeq.dev sitesinin koyu teması gibidir. Kaynak: `../../iamsadeq-
 - Dünden "Yarına" denen sinyaller dolu gelir ve "dünden kaldı" yazar.
 - Dün gün sonu yapılmadıysa önce dünün sinyallerini sor (Yapıldı / Bugüne al / Sil), sonra bugününküleri.
 - "Sonra" ile kapatılabilir. Bir saat sonra bir kez daha sorar, sonra o gün susar. Widget'tan her zaman girilebilir.
-- 3'ten az sinyal girilebilir, 3'ten fazla girilemez.
+- 3'ten az sinyal girilebilir. En fazla kaç tane girileceği ayarlardan seçilir, ilk değer 3.
 
 ### Gün sonu
 
@@ -75,11 +75,12 @@ Görünüm iamsadeq.dev sitesinin koyu teması gibidir. Kaynak: `../../iamsadeq-
 SQLite, `%APPDATA%` altında uygulamanın klasöründe. Uygulama kaldırılınca silinmez. Zamanlar UTC olarak yazılır, gün hesabı yerel saat ve gün sınırıyla yapılır.
 
 - `days`: tarih, sinyallerin girildiği an, günün kapatıldığı an
-- `signals`: tarih, sıra (1-3), metin, durum (açık, yapıldı, yarına, silindi), hangi sinyalden devrettiği
+- `signals`: tarih, sıra, metin, durum (açık, yapıldı, yarına, silindi), hangi sinyalden devrettiği
 - `tasks`: metin, sütun, sıra, bitiş anı
 - `habits` ve `habit_logs`: alışkanlık ile tarih, bir günde bir kayıt
 - `apps`: exe yolu, görünen ad
 - `usage_sessions`: uygulama, başlangıç, bitiş, tür (aktif, boşta)
+- `plans`: gün, saat (dakika), metin, tekrar, hangi takvime göre tekrar ettiği
 - `settings`: anahtar, değer
 
 Her gün ilk açılışta yedek al, son 14 yedeği tut.
@@ -154,7 +155,7 @@ Bunlar yukarıdaki bölümlerle çelişirse bunlar geçerlidir.
 
 - **Sabah sorusu:** üç olaya ek olarak, açık kalan bilgisayarda yeni gündeki ilk klavye ya da fare hareketi de sayılır. Tam ekran bir uygulama öndeyken soru bekler.
 - **"Dün":** bilgisayarın kullanıldığı, açık sinyali kalan son gündür. Arada boş günler olabilir.
-- **Sinyaller:** en az 1, en fazla 3 girilir. Girilen sinyal widget'tan düzenlenebilir. Sinyal yoksa widget'ta giriş satırı görünür.
+- **Sinyaller:** en az 1 girilir, en fazlası Ayarlar'dan seçilir (3 ile 7 arası, ilk değer 3). Girilen sinyal widget'tan düzenlenebilir. Sinyal yoksa widget'ta giriş satırı görünür.
 - **Şerit:** sağ kenarda yukarı aşağı kayar, diğer ekranın sağ kenarına da geçer.
 - **Üstte ve Şerit:** altındaki pencere tam ekransa gizlenir.
 - **Biten iş:** gün sonuna kadar üstü çizili kalır, ertesi gün listeden çıkar. Bitmeyen iş "Bugün"de kalır.
@@ -189,6 +190,17 @@ Onaylanan tasarım `tasarim/v2/` içindedir. Yukarıdaki bölümlerle çelişirs
 - **İsim:** ilk açılışta bir kez sorulur, atlanabilir, Ayarlar'dan değişir. Sadece `settings` tablosunda durur.
 - **Sesler:** dosya yok, WebAudio ile üretilir. İş ekleme, iş, alışkanlık ve sinyal bitirme, odak başlangıcı ve bitişi. Ayarlar'dan kapanır.
 - **İkonlar:** Phosphor Icons 2.1.1 (MIT), uygulamanın içinde durur. Lisansı: `src/core/phosphor-license.txt`.
+
+### Sürüm 0.3.0: diller, takvim, daha esnek sinyaller
+
+- **Diller:** English, Türkçe, العربية, فارسی. İlk açılışta bir kez sorulur, Ayarlar'dan değişir. Arapça ve Farsçada bütün pencereler sağdan sola döner. Farsçada rakamlar da Farsçadır. Pencere çubuğu her dilde aynı yerde kalır.
+- **Sinyal sınırı:** Ayarlar'dan 3 ile 7 arası. Orb'un yay sayısı o günün sinyal sayısı kadardır.
+- **İşten sinyale:** her işin yanında "sinyal yap" düğmesi var, sinyalin yanında da tersi. Gün doluysa Orb "4'e izin ver" diye sorar. İkisi de geri alınır.
+- **Açık/koyu düğmesi:** sol menüde "Only on this computer" yazısının hemen üstünde. Dar menüde tek simge.
+- **Takvim:** miladi, hicri (Ümmü'l-Kura) ve İran takvimi. Biri ana takvimdir, diğerleri yanında küçük yazar. Haftanın ilk günü ve hicri tarihin bir gün kayması ayarlanır.
+- **Özel günler:** dört küme: dünya, dini günler, Türkiye, Fars kültürü. Hepsi uygulamanın içinde hesaplanır, internetten alınmaz. Kandiller başladıkları akşam gösterilir. Siyasi günler, Regaib ve mezhebe özel günler listede yok.
+- **Planlar:** gün, istenirse saat, istenirse tekrar (her hafta, ay, yıl). Saat gelince uyarı vermez. Planlar Today, widget ve sabah penceresinde görünür.
+- **Ayarlar:** beş kart: siz, gününüz, takvim, bu bilgisayar, verileriniz.
 
 ## 7. Şimdilik yok
 

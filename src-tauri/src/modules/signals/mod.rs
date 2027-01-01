@@ -6,11 +6,9 @@ use tauri::{AppHandle, State, WebviewWindow};
 
 pub use prompt::{open, prompt_if_due};
 pub use store::MIGRATIONS;
-use store::{DayState, Entry, MAX_PER_DAY, Reviewed, Signal};
+use store::{DayState, Entry, MOST, Reviewed, Signal, USUAL};
 
 use crate::core::{clock, db::Db, events};
-
-const NEW_DAY: &str = "A new day has started. Check your signals and save again.";
 
 #[tauri::command]
 pub fn signals_today(db: State<'_, Db>) -> Result<DayState, String> {
@@ -82,23 +80,32 @@ pub fn signals_save(
         .filter(|entry| !entry.text.trim().is_empty())
         .collect();
     if entries.is_empty() {
-        return Err("Write at least one signal.".to_owned());
+        return Err("no_signal".to_owned());
     }
-    if entries.len() > MAX_PER_DAY {
-        return Err(format!("A day has at most {MAX_PER_DAY} signals."));
-    }
-    let saved = db.with(|conn| {
+    let problem = db.with(|conn| {
         let today = clock::today(conn)?;
-        if today == day {
-            store::enter(conn, &today, &entries)?;
+        if today != day {
+            return Ok(Some("new_day"));
         }
-        Ok(today == day)
+        if entries.len() > store::room(conn, &today)? {
+            return Ok(Some("signals_full"));
+        }
+        store::enter(conn, &today, &entries)?;
+        Ok(None)
     })?;
     events::data_changed(&app);
-    if !saved {
-        return Err(NEW_DAY.to_owned());
+    if let Some(problem) = problem {
+        return Err(problem.to_owned());
     }
     prompt::answered(&window);
+    Ok(())
+}
+
+/// How many signals a day may have from now on.
+#[tauri::command]
+pub fn signals_set_limit(app: AppHandle, db: State<'_, Db>, limit: usize) -> Result<(), String> {
+    db.with(|conn| store::set_limit(conn, limit.clamp(USUAL, MOST)))?;
+    events::data_changed(&app);
     Ok(())
 }
 

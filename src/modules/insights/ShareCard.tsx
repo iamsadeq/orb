@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Icon } from "../../core/Icon";
+import { language, problem, t } from "../../core/i18n";
 import { drawCard, HEIGHT, WIDTH } from "./draw";
 
 type ShareCardProps = { done: number; all: number };
@@ -14,38 +15,38 @@ export function ShareCard({ done, all }: ShareCardProps) {
   useEffect(() => {
     setSaved(null);
     void drawCard(canvas.current!, done, all);
-  }, [done, all]);
+  }, [done, all, language]);
 
   const save = async () => {
     try {
       const picture = await new Promise<Blob | null>((ready) => canvas.current!.toBlob(ready));
-      if (!picture) throw new Error("The picture could not be made.");
+      if (!picture) throw "picture_failed";
       const bytes = new Uint8Array(await picture.arrayBuffer());
       setSaved(await invoke<string>("insights_save_image", bytes));
       setError(null);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(problem(reason));
     }
   };
 
   return (
-    <aside className="share-card" aria-label="Share your week">
+    <aside className="share-card" aria-label={t.insights.share}>
       <canvas
         ref={canvas}
         width={WIDTH}
         height={HEIGHT}
         role="img"
-        aria-label={`${done} of ${all} signals done this week. Made with Orb.`}
+        aria-label={t.insights.shareLabel(done, all)}
       />
       <button className="secondary button" onClick={() => void save()}>
         <Icon name="save" />
-        Save as image
+        {t.insights.saveImage}
       </button>
       {saved && (
         <p role="status">
-          Saved in your Pictures folder.{" "}
+          {t.insights.saved}{" "}
           <button className="text-button" onClick={() => void invoke("insights_show_image")}>
-            Show
+            {t.insights.show}
           </button>
         </p>
       )}

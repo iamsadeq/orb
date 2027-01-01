@@ -1,4 +1,5 @@
 import { IconButton } from "../../core/Icon";
+import { t } from "../../core/i18n";
 import type { Signal } from "../signals/types";
 import { Ring } from "./Ring";
 import { clock, LONGEST, STEP, useTimer, type Session } from "./useFocus";
@@ -16,11 +17,11 @@ type FocusProps = {
 export function Focus({ session, onChange, signal, position, onDone }: FocusProps) {
   const { left, share, isPaused, isOver, toggle, again, adjust } = useTimer(session);
   return (
-    <div className="focus" role="region" aria-label="Focus">
+    <div className="focus" role="region" aria-label={t.focus.title}>
       <div className="shrink">
         <IconButton
           icon="shrink"
-          label="Keep only the small timer"
+          label={t.focus.shrink}
           onClick={() => onChange({ ...session, full: false })}
         />
       </div>
@@ -30,33 +31,33 @@ export function Focus({ session, onChange, signal, position, onDone }: FocusProp
         {!isOver && (
           <div className="steps">
             <button
-              aria-label="5 minutes less"
+              aria-label={t.focus.less}
               disabled={left <= STEP || session.length <= STEP}
               onClick={() => adjust(-STEP)}
             >
-              −5
+              <span dir="ltr">{t.digits("−5")}</span>
             </button>
             <button
-              aria-label="5 minutes more"
+              aria-label={t.focus.more}
               disabled={session.length >= LONGEST}
               onClick={() => adjust(STEP)}
             >
-              +5
+              <span dir="ltr">{t.digits("+5")}</span>
             </button>
           </div>
         )}
       </div>
-      <h1>{signal.text}</h1>
-      <p role="status">{isOver ? "Time is up" : isPaused ? "Paused" : position}</p>
+      <h1 dir="auto">{signal.text}</h1>
+      <p role="status">{isOver ? t.focus.over : isPaused ? t.focus.paused : position}</p>
       <div className="focus-buttons">
         <button className="secondary button" autoFocus onClick={isOver ? again : toggle}>
-          {isOver ? "5 more minutes" : isPaused ? "Continue" : "Pause"}
+          {isOver ? t.focus.again : isPaused ? t.next : t.focus.pause}
         </button>
         <button className="primary button" onClick={onDone}>
-          Signal done
+          {t.signals.finish}
         </button>
         <button className="plain button" onClick={() => onChange(null)}>
-          Leave
+          {t.focus.leave}
         </button>
       </div>
     </div>

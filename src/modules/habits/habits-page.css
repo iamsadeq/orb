@@ -8,7 +8,8 @@
   justify-content: end;
   gap: 4px;
   height: 16px;
-  margin: 0 0 8px 282px;
+  margin-block: 0 8px;
+  margin-inline: 282px 0;
   font: 500 11px/16px var(--font-mono);
   color: var(--ink-3);
 }
@@ -68,11 +69,11 @@
 
 .habit-row .row-actions {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   height: 100%;
   align-items: center;
-  padding-left: 18px;
-  background: linear-gradient(90deg, transparent, var(--bg) 18px);
+  padding-inline-start: 18px;
+  background: linear-gradient(var(--to-end), transparent, var(--bg) 18px);
 }
 
 .habit-row .tiles {

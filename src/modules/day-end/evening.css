@@ -20,15 +20,16 @@
 }
 
 .evening legend {
-  float: left;
+  float: inline-start;
   box-sizing: border-box;
   width: calc(100% - 300px);
-  padding: 9px 16px 9px 0;
+  padding-block: 9px;
+  padding-inline: 0 16px;
   line-height: 26px;
 }
 
 .evening .choices {
-  float: right;
+  float: inline-end;
   width: 300px;
 }
 

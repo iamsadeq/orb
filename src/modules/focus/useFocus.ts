@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { useBackend } from "../../core/backend";
+import { t } from "../../core/i18n";
 import { play } from "../../core/sound";
 
 /** All in seconds, except `endsAt`: a moment, and empty while paused. */
@@ -71,5 +72,5 @@ export function useTimer(session: Session) {
 
 export function clock(seconds: number) {
   const whole = Math.ceil(seconds);
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+  return t.digits(`${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`);
 }

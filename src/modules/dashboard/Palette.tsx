@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon, type IconName } from "../../core/Icon";
 import { useAction } from "../../core/backend";
+import { language, t } from "../../core/i18n";
 import "./palette.css";
 
 export type Command = { icon: IconName; label: string; run: () => void };
@@ -20,10 +21,11 @@ export function Palette({ commands, onClose }: PaletteProps) {
   const add = async () => {
     if (await run("tasks_add", { text: typed })) onClose();
   };
+  const lower = (words: string) => words.toLocaleLowerCase(language);
   const items = [
-    ...(typed ? [{ icon: "plus" as const, label: `Add "${typed}" to today`, run: add }] : []),
+    ...(typed ? [{ icon: "plus" as const, label: t.palette.add(typed), run: add }] : []),
     ...commands
-      .filter(({ label }) => label.toLowerCase().includes(typed.toLowerCase()))
+      .filter(({ label }) => lower(label).includes(lower(typed)))
       .map((command) => ({
         ...command,
         run: () => {
@@ -37,7 +39,7 @@ export function Palette({ commands, onClose }: PaletteProps) {
   return (
     <dialog
       className="palette"
-      aria-label="Quick add"
+      aria-label={t.palette.title}
       ref={dialog}
       onClose={onClose}
       onClick={(event) => event.target === dialog.current && onClose()}
@@ -49,8 +51,8 @@ export function Palette({ commands, onClose }: PaletteProps) {
           aria-expanded="true"
           aria-controls={list}
           aria-activedescendant={`${list}${active}`}
-          aria-label="Type a task, or a page name"
-          placeholder="Type a task, like: Edit photos 30m"
+          aria-label={t.palette.label}
+          placeholder={t.palette.placeholder}
           maxLength={200}
           value={text}
           onChange={(event) => {
@@ -66,7 +68,7 @@ export function Palette({ commands, onClose }: PaletteProps) {
             if (event.key === "Enter") void items[active]?.run();
           }}
         />
-        <ul id={list} role="listbox" aria-label="What to do">
+        <ul id={list} role="listbox" aria-label={t.palette.list}>
           {items.map(({ icon, label, run }, index) => (
             <li
               key={label}

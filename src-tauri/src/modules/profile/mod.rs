@@ -1,5 +1,5 @@
-//! What Orb knows about its user: a name to say, and how it should look and
-//! sound. All of it stays in the settings on this computer.
+//! What Orb knows about its user: a name to say, a language to speak, and how it
+//! should look and sound. All of it stays in the settings on this computer.
 
 use rusqlite::Connection;
 use serde::Serialize;
@@ -7,8 +7,11 @@ use tauri::{AppHandle, State};
 
 use crate::core::{
     db::Db,
-    events, settings,
+    events,
+    language::{self, Language},
+    settings,
     theme::{self, Theme},
+    tray,
 };
 
 const NAME: &str = "profile.name";
@@ -19,15 +22,23 @@ const MAX_NAME: usize = 40;
 pub struct Profile {
     /// Missing until the user was asked, and empty if they gave none.
     name: Option<String>,
+    language: Language,
     theme: Theme,
     sounds: bool,
 }
 
 #[tauri::command]
 pub fn profile(app: AppHandle, db: State<'_, Db>) -> Result<Profile, String> {
-    let (name, sounds) = db.with(|conn| Ok((settings::get(conn, NAME)?, has_sounds(conn)?)))?;
+    let (name, language, sounds) = db.with(|conn| {
+        Ok((
+            settings::get(conn, NAME)?,
+            language::current(conn)?,
+            has_sounds(conn)?,
+        ))
+    })?;
     Ok(Profile {
         name,
+        language,
         theme: theme::current(&app),
         sounds,
     })
@@ -48,6 +59,18 @@ pub fn profile_set_name(app: AppHandle, db: State<'_, Db>, name: String) -> Resu
 fn tidy(name: &str) -> String {
     let words: Vec<&str> = name.split_whitespace().collect();
     words.join(" ").chars().take(MAX_NAME).collect()
+}
+
+#[tauri::command(async)]
+pub fn profile_set_language(
+    app: AppHandle,
+    db: State<'_, Db>,
+    language: Language,
+) -> Result<(), String> {
+    db.with(|conn| language::set(conn, language))?;
+    tray::translate(&app);
+    events::data_changed(&app);
+    Ok(())
 }
 
 #[tauri::command(async)]

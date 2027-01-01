@@ -3,7 +3,7 @@
   flex: none;
   width: 9px;
   height: 9px;
-  margin-right: 7px;
+  margin-inline-end: 7px;
   border-radius: 3px;
 }
 
@@ -22,7 +22,7 @@
 
 .apps li {
   display: grid;
-  grid-template-columns: 28px minmax(0, 150px) minmax(0, 1fr) 84px;
+  grid-template-columns: 28px minmax(0, 150px) minmax(0, 1fr) var(--time-width);
   align-items: center;
   gap: 12px;
   height: 40px;
@@ -71,11 +71,15 @@
   }
 }
 
+[dir="rtl"] .apps .track span {
+  transform-origin: right;
+}
+
 .apps .time,
 .groups .time {
   font-size: 13.5px;
   color: var(--ink-2);
-  text-align: right;
+  text-align: end;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -148,6 +152,6 @@
 .groups .share {
   font-size: 13px;
   color: var(--ink-3);
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
