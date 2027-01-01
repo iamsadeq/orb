@@ -171,6 +171,7 @@ Bunlar yukarıdaki bölümlerle çelişirse bunlar geçerlidir.
 - **Ekran süresi (Aşama 4):** ses sadece öndeki uygulamadan gelirse aktif sayılır. Kilit, uyku ve kapalı ekran hiçbir yere yazılmaz. 1 dakikanın altındaki uygulamalar "Other" satırında toplanır.
 - **Alışkanlıklar:** seri (streak) sayacı ve kırmızı uyarı yok, "5 of 7 days" yazar. Kaçan gün sonradan işaretlenebilir.
 - **Yedekten dönme:** dönmeden önce o anki veri de yedeklenir, yani geri alınabilir.
+- **Kurulum:** sadece bu kullanıcı için, yönetici izni istemez. Kaldırırken "Delete the application data" kutusu işaretlenirse bütün veriler ve yedekler silinir.
 - **Hata günlüğü:** veri klasöründe `orb.log`, en fazla 1 MB, eskisi `orb.old.log`.
 
 ## 7. Şimdilik yok

@@ -8,3 +8,4 @@ src-tauri/gen/
 *.db-wal
 .claude/settings.local.json
 *.lnk
+/Orb-setup.exe

@@ -38,6 +38,7 @@ Hepsi bu klasörde çalışır.
 - Arayüz tip kontrolü: `npm run typecheck`
 - Rust denetimi (`src-tauri` içinde): `cargo clippy --all-targets -- -D warnings`
 - Gerçek sürümü derleme: `npm run build:app`, çıktı `src-tauri/target/release/orb.exe`. Derlemeden önce tepsiden "Quit" de, çalışan dosyanın üstüne yazılamaz.
+- Kurulum dosyasını derleme: `npm run build:installer`, çıktı `Orb-setup.exe`. Uygulamayı `%LOCALAPPDATA%\Orb` klasörüne kurar. NSIS aracı bir kez indirilir. Derlemeden önce `target/release` içindeki Orb kapalı olmalı.
 - Deneme sürümünü derleme: `npm run build:test`, çıktı `src-tauri/target/orb-test.exe`. Adı "Orb Test", tepsi menüsündeki "Next day (test)" günü bir ileri alır.
 
 Geliştirme ve deneme sürümü `%APPDATA%\local.sinyal.dev`, gerçek sürüm `%APPDATA%\local.sinyal` klasörünü kullanır. Klasör adları ilk geçici addan kalma, değiştirme: veri orada. Windows ile sadece gerçek sürüm başlar. Otomatik denemeler `ORB_PROFILE=check` ile kendi klasörünü (`local.sinyal.dev.check`) kullanır.
