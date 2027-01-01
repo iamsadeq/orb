@@ -1,4 +1,4 @@
-# Sinyal (geçici ad)
+# Orb
 
 Windows için yerel, kişisel uygulama. Tek kullanıcı: ben. İçinde masaüstü widget'ı, günlük 3 sinyal, yapılacaklar, ekran süresi ve alışkanlık takibi var. Hepsi tek uygulamanın bölümleri. İleride yeni bölümler eklenecek.
 
@@ -9,7 +9,7 @@ Ne yapılacağı ve aşamalar: `SPEC.md`. Görünüm: `tasarim/`.
 - Tauri 2, arka taraf Rust, arayüz React + TypeScript + Vite
 - Windows API: `windows` crate'i
 - Veritabanı: SQLite, `rusqlite` (bundled). Veritabanına sadece Rust yazar. Arayüz Tauri komutlarıyla konuşur.
-- Yazı tipi: `@fontsource-variable/onest`, uygulamanın içinde gelir
+- Yazı tipi: `@fontsource-variable/rethink-sans`, etiket ve sayılarda `@fontsource-variable/jetbrains-mono`. İkisi de uygulamanın içinde gelir.
 
 ## Değişmez kurallar
 
@@ -22,7 +22,7 @@ Ne yapılacağı ve aşamalar: `SPEC.md`. Görünüm: `tasarim/`.
 ## Çalışma şekli
 
 - Benimle Türkçe ve sade konuş, "siz" diye hitap et.
-- Arayüz metinleri Türkçe. Kod, dosya ve değişken adları İngilizce.
+- Arayüz metinleri İngilizce. Kod, dosya ve değişken adları da İngilizce.
 - `SPEC.md` içindeki aşamaları sırayla yap. Bir aşamanın testleri geçmeden sonrakine başlama.
 - Her aşamanın sonunda dur. Benim bilgisayarda deneyeceğim adımları kısa liste olarak ver ve cevabımı bekle.
 - Her aşama bitince git commit at.
@@ -37,8 +37,8 @@ Hepsi bu klasörde çalışır.
 - Rust testleri: `npm test`
 - Arayüz tip kontrolü: `npm run typecheck`
 - Rust denetimi (`src-tauri` içinde): `cargo clippy --all-targets -- -D warnings`
-- Gerçek sürümü derleme: `npm run build:app`, çıktı `src-tauri/target/release/sinyal.exe`. Derlemeden önce tepsiden "Çıkış" de, çalışan dosyanın üstüne yazılamaz.
+- Gerçek sürümü derleme: `npm run build:app`, çıktı `src-tauri/target/release/orb.exe`. Derlemeden önce tepsiden "Quit" de, çalışan dosyanın üstüne yazılamaz.
 
-Geliştirme sürümü `%APPDATA%\local.sinyal.dev`, gerçek sürüm `%APPDATA%\local.sinyal` klasörünü kullanır. Windows ile sadece gerçek sürüm başlar.
+Geliştirme sürümü `%APPDATA%\local.sinyal.dev`, gerçek sürüm `%APPDATA%\local.sinyal` klasörünü kullanır. Klasör adları ilk geçici addan kalma, değiştirme: veri orada. Windows ile sadece gerçek sürüm başlar.
 
 Uygulamayı Claude'un kendi kabuğundan değil, Terminal panelinden çalıştır. Claude uygulamasının kabuğu `%APPDATA%` ve kayıt defterinin ayrı bir kopyasını görebilir.

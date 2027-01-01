@@ -9,7 +9,7 @@ pub fn fatal(message: &str) {
         MessageBoxW(
             None,
             &HSTRING::from(message),
-            w!("Sinyal"),
+            w!("Orb"),
             MB_OK | MB_ICONERROR,
         );
     }

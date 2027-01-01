@@ -1,50 +1,75 @@
+/* Dark theme of iamsadeq.dev */
 :root {
-  --petrol-dark: #083e49;
-  --petrol: #0b5563;
-  --petrol-mid: #6fb3ba;
-  --petrol-light: #e3f0f1;
-  --coral: #ff6b4a;
-  --ink: #10242b;
-  --surface: #ffffff;
+  --bg: #000000;
+  --ink: #f5f5f7;
+  --ink-2: rgba(245, 245, 247, 0.68);
+  --line: rgba(255, 255, 255, 0.09);
+  --lavender: #c4c0dc;
+  --chrome: linear-gradient(180deg, #ffffff 8%, #d4d4d9 46%, #8a8a90 96%);
+  --font-sans: "Rethink Sans Variable", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", Consolas, monospace;
 
-  font-family: "Onest Variable", "Segoe UI", sans-serif;
+  color-scheme: dark;
+  font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.4;
+  line-height: 1.5;
   color: var(--ink);
-  background: var(--surface);
+  background: var(--bg);
 }
 
 body {
   margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(600px 400px at 80% 0%, rgba(255, 255, 255, 0.1), transparent);
 }
 
 .status {
   padding: 32px;
 }
 
+.status header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .status h1 {
-  margin: 0 0 8px;
-  font-size: 34px;
-  line-height: 1.05;
-  font-weight: 800;
-  color: var(--petrol-dark);
+  margin: 0;
+  font-size: 44px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  color: transparent;
+  background: var(--chrome);
+  background-clip: text;
+}
+
+.status p {
+  margin: 16px 0 0;
+  color: var(--ink-2);
 }
 
 .status dl {
-  margin: 24px 0 0;
+  margin: 20px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  gap: 10px 20px;
+  gap: 10px 24px;
 }
 
 .status dt {
-  font-weight: 600;
+  color: var(--ink-2);
 }
 
 .status dd {
   margin: 0;
+  font-weight: 500;
 }
 
 .status .path {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 24px;
   overflow-wrap: anywhere;
 }

@@ -16,7 +16,7 @@ pub struct Db(pub Mutex<Connection>);
 
 /// Opens the database in `dir`, creating the folder and the file if needed.
 pub fn open(dir: &Path) -> Result<Connection, String> {
-    fs::create_dir_all(dir).map_err(|e| format!("{} oluşturulamadı: {e}", dir.display()))?;
+    fs::create_dir_all(dir).map_err(|e| format!("Could not create {}: {e}", dir.display()))?;
     let mut conn = Connection::open(dir.join(FILE_NAME)).map_err(|e| e.to_string())?;
     configure(&conn).map_err(|e| e.to_string())?;
     migrations::run(&mut conn, MODULES).map_err(|e| e.to_string())?;

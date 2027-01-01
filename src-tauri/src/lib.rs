@@ -72,7 +72,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![app_status])
         .setup(|app| {
             if let Err(error) = setup(app.handle()) {
-                dialog::fatal(&format!("Uygulama başlatılamadı.\n\n{error}"));
+                dialog::fatal(&format!("Orb could not start.\n\n{error}"));
                 std::process::exit(1);
             }
             Ok(())
@@ -80,6 +80,6 @@ pub fn run() {
         .run(context);
 
     if let Err(error) = result {
-        dialog::fatal(&format!("Uygulama başlatılamadı.\n\n{error}"));
+        dialog::fatal(&format!("Orb could not start.\n\n{error}"));
     }
 }

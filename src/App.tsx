@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import logo from "./logo.svg";
 
 type AppStatus = {
   version: string;
@@ -19,22 +20,25 @@ export function App() {
 
   return (
     <main className="status">
-      <h1>Sinyal</h1>
-      {error && <p role="alert">Durum okunamadı: {error}</p>}
+      <header>
+        <img src={logo} alt="" width="56" height="56" />
+        <h1>Orb</h1>
+      </header>
+      {error && <p role="alert">Could not read the status: {error}</p>}
       {status && (
         <>
-          <p>Uygulama çalışıyor. Pencereyi kapatınca tepside çalışmaya devam eder.</p>
+          <p>Orb is running. Close this window and it stays in the tray.</p>
           <dl>
-            <dt>Sürüm</dt>
+            <dt>Version</dt>
             <dd>
               {status.version}
-              {status.isDev && " (geliştirme)"}
+              {status.isDev && " (development)"}
             </dd>
-            <dt>Veritabanı</dt>
-            <dd>Hazır, {status.migrationCount} migration uygulandı</dd>
-            <dt>Windows ile başlama</dt>
-            <dd>{status.autostart ? "Açık" : "Kapalı"}</dd>
-            <dt>Veri klasörü</dt>
+            <dt>Database</dt>
+            <dd>Ready, {status.migrationCount} migration{status.migrationCount === 1 ? "" : "s"} applied</dd>
+            <dt>Start with Windows</dt>
+            <dd>{status.autostart ? "On" : "Off"}</dd>
+            <dt>Data folder</dt>
             <dd className="path">{status.dataDir}</dd>
           </dl>
         </>

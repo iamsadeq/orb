@@ -1,11 +1,11 @@
 [package]
-name = "sinyal"
+name = "orb"
 version = "0.1.0"
 edition = "2024"
 publish = false
 
 [lib]
-name = "sinyal_lib"
+name = "orb_lib"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

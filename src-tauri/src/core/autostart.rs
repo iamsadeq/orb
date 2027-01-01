@@ -14,7 +14,7 @@ use windows::{
 pub const ARG: &str = "--autostart";
 
 const RUN_KEY: PCWSTR = w!(r"Software\Microsoft\Windows\CurrentVersion\Run");
-const VALUE_NAME: PCWSTR = w!("Sinyal");
+const VALUE_NAME: PCWSTR = w!("Orb");
 
 /// The path is quoted because it may contain spaces.
 fn command_line(exe: &Path) -> String {
@@ -72,8 +72,8 @@ mod tests {
     #[test]
     fn path_with_spaces_is_quoted() {
         assert_eq!(
-            command_line(Path::new(r"C:\a b -2\sinyal.exe")),
-            r#""C:\a b -2\sinyal.exe" --autostart"#
+            command_line(Path::new(r"C:\a b -2\orb.exe")),
+            r#""C:\a b -2\orb.exe" --autostart"#
         );
     }
 }

@@ -13,7 +13,7 @@ Tamamen yerel ve bana ait. Başka bir uygulama ya da servis kullanmıyor.
 
 ## 2. Ekranlar
 
-`tasarim/` içindeki PNG'ler hedef görünüm. `.dc.html` dosyaları aynı ekranların kaynağıdır: renk, ölçü ve metinleri oradan al. Bu dosyalar tarayıcıda tek başına açılmaz, metin olarak oku. İçlerindeki işler, süreler ve alışkanlıklar örnektir, uygulamaya taşıma.
+`tasarim/` içindeki PNG'ler yerleşimi ve içeriği gösterir. Renk, yazı tipi ve yüzeyler iamsadeq.dev sitesinden gelir (aşağıda), metinler İngilizceye çevrilir. `.dc.html` dosyaları aynı ekranların kaynağıdır: ölçüleri ve metinlerin anlamını oradan al. Bu dosyalar tarayıcıda tek başına açılmaz, metin olarak oku. İçlerindeki işler, süreler ve alışkanlıklar örnektir, uygulamaya taşıma.
 
 | Ekran | Görüntü | Kaynak |
 |---|---|---|
@@ -26,7 +26,7 @@ Tamamen yerel ve bana ait. Başka bir uygulama ya da servis kullanmıyor.
 
 Önizlemedeki üst çubuk (Sabit / Üstte / Şerit düğmeleri ve "Pencere aç"), manzara ve "Tarayıcı" penceresi sadece deneme içindi. Gerçek uygulamada yok. Gerçek widget sadece kartın ya da şeridin kendisidir.
 
-Renkler: koyu petrol `#083E49`, petrol `#0B5563`, açık petrol `#E3F0F1`, orta petrol `#6FB3BA`, mercan `#FF6B4A`, yazı `#10242B`, zemin `#FFFFFF`. Mercan üstüne yazı her zaman koyu.
+Görünüm iamsadeq.dev sitesinin koyu teması gibidir. Kaynak: `../../iamsadeq-site-mihrab/src/index.css` içindeki `html.dark`. Zemin `#000000`, yazı `#F5F5F7`, ikincil yazı `rgba(245,245,247,0.68)`, çizgi `rgba(255,255,255,0.09)`, krom başlık `#FFFFFF → #D4D4D9 → #8A8A90`, koyu cam yüzey ve ince parlak kenar, ana düğme beyaz ve hap biçiminde, üstündeki yazı siyah. Tek vurgu rengi lavanta `#C4C0DC`: biten sinyal, seçili gün, grafikte bugün. Örnek: `tasarim/logo/logo-options.png` içindeki widget.
 
 ### Widget
 
@@ -138,7 +138,7 @@ Bütün bölümler ve ayarlar tek pencerede. Bölümler ayrı modüller olarak b
 Bitti sayılması için:
 - Widget'ta yapılan değişiklik açık dashboard'da hemen görünüyor, tersi de.
 - Uygulama sürelerinin toplamı aktif süreye eşit.
-- Görünüm `tasarim/dashboard.png` ile yan yana konunca Ayarlar dışında aynı.
+- Yerleşim `tasarim/dashboard.png` ile yan yana konunca Ayarlar dışında aynı, renk ve yazı tipi iamsadeq.dev ile aynı.
 
 ### Aşama 6: Kurulum ve deneme
 Kurulum dosyası, yedekleme, hata günlüğü. Sonra bir hafta kullanıp çıkan sorunları düzelteceğiz.

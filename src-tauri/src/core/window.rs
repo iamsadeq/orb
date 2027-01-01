@@ -1,4 +1,7 @@
-use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent, Wry};
+use tauri::{
+    AppHandle, Manager, Theme, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent, Wry,
+    window::Color,
+};
 
 pub const MAIN: &str = "main";
 
@@ -10,7 +13,9 @@ const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreen
 
 pub fn create_main(app: &AppHandle<Wry>, visible: bool) -> tauri::Result<()> {
     let window = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::default())
-        .title("Sinyal")
+        .title("Orb")
+        .theme(Some(Theme::Dark))
+        .background_color(Color(0, 0, 0, 255))
         .inner_size(640.0, 420.0)
         .center()
         .visible(visible)

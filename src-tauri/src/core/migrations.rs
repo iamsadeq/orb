@@ -40,10 +40,10 @@ impl fmt::Display for MigrationError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Sqlite(error) => write!(f, "{error}"),
-            Self::BadOrder { module } => write!(f, "{module}: migration numaraları sıralı değil"),
+            Self::BadOrder { module } => write!(f, "{module}: migration numbers are out of order"),
             Self::DatabaseTooNew { module, version } => write!(
                 f,
-                "Veritabanı uygulamanın daha yeni bir sürümüne ait ({module} {version})"
+                "The database belongs to a newer version of Orb ({module} {version})"
             ),
         }
     }
