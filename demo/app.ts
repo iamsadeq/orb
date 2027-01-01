@@ -37,7 +37,9 @@ window.matchMedia = (query) =>
     : askBrowser(query);
 const setTheme = () => {
   darkness.matches = desk.isDark();
-  document.documentElement.style.colorScheme = darkness.matches ? "dark" : "light";
+  // An attribute and not a style: the build turns light-dark() into rules that
+  // only see a color-scheme written in the style sheet (narrow.css).
+  document.documentElement.dataset.theme = darkness.matches ? "dark" : "light";
   darkness.dispatchEvent(new Event("change"));
 };
 setTheme();

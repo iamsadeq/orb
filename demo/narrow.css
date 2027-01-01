@@ -1,3 +1,11 @@
+/* The button on the page decides, not the theme of the visitor's browser. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
 /* Only for visitors with a phone: a window of Orb is never this narrow. "body"
    makes these rules stronger than those of the app. */
 @media (max-width: 700px) {
