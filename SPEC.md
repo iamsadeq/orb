@@ -169,11 +169,26 @@ Bunlar yukarıdaki bölümlerle çelişirse bunlar geçerlidir.
 - **İnternet:** WebView2 159 açılışta Windows hesabının adını ve resmini `substrate.office.com` adresinden çekiyordu. `msOneAuthWAM` ve `msForceOneAuthWAM` birlikte kapatılınca durdu. WebView2 kendini güncellediği için ölçüm Aşama 6'da tekrarlanır.
 - **Ayarlar (Aşama 5):** widget türü ve kapatma hatırlatması tepsi menüsünden Ayarlar'a taşındı. Tepside Open Orb, Today's signals, End day, Quit kaldı.
 - **Ekran süresi (Aşama 4):** ses sadece öndeki uygulamadan gelirse aktif sayılır. Kilit, uyku ve kapalı ekran hiçbir yere yazılmaz. 1 dakikanın altındaki uygulamalar "Other" satırında toplanır.
-- **Alışkanlıklar:** seri (streak) sayacı ve kırmızı uyarı yok, "5 of 7 days" yazar. Kaçan gün sonradan işaretlenebilir.
+- **Alışkanlıklar:** seri (streak) sayacı var. Üst üste yapılan günleri sayar; bugün henüz yapılmadıysa seri bozulmaz. Kırmızı uyarı yok. Kaçan gün sonradan işaretlenebilir.
 - **Yedekten dönme:** dönmeden önce o anki veri de yedeklenir, yani geri alınabilir.
 - **Kurulum:** sadece bu kullanıcı için, yönetici izni istemez. Kaldırırken "Delete the application data" kutusu işaretlenirse bütün veriler ve yedekler silinir.
 - **Boş kalan pencereler:** kapatma iptal edilince WebView2 süreci kapanmış olabilir, pencereler boş kalır. `core/recovery.rs` bunu fark eder ve pencereleri yeniden açar.
 - **Hata günlüğü:** veri klasöründe `orb.log`, en fazla 1 MB, eskisi `orb.old.log`.
+
+### Sürüm 0.2.0: yeni görünüm
+
+Onaylanan tasarım `tasarim/v2/` içindedir. Yukarıdaki bölümlerle çelişirse bunlar geçerlidir.
+
+- **Pencere:** Windows'un gri çubuğu yerine Orb'un kendi çubuğu var. Solda menü: Today, Tasks, Habits, History, Insights, altta How to ve Settings.
+- **Today:** solda 3 sinyal ve yandıkça dolan Orb, yanında bugünün işleri, altında alışkanlıklar ve ekran süresi.
+- **Hızlı ekleme:** `Ctrl K` ile iş yazılır ya da sayfaya gidilir. Sondaki süre anlaşılır: "Edit photos 30m".
+- **Uygulama grupları:** Create, Code, Browse, Chat, Other. Orb tahmin eder, kullanıcı değiştirir.
+- **Insights:** son 7 gün ve bir önceki 7 gün. "Save as image" ile kaydedilen kartta uygulama adı ve kullanıcının ismi olmaz.
+- **Odak:** bir sinyal ve bir sayaç. Başlayınca ekranın sağ altında, her pencerenin önünde küçük bir sayaç da durur. Sürüklenir, yeri hatırlanır, klavyeyi öndeki programdan almaz. Oturum sadece bellekte durur, uygulama kapanınca biter.
+- **Tema:** Dark, Light, Like Windows. İlk değer Dark. Renkler `iamsadeq-site-mihrab/src/index.css` dosyasının iki temasından gelir. Grafik renkleri iki temada renk körlüğüne göre ayrı ayrı denetlendi.
+- **İsim:** ilk açılışta bir kez sorulur, atlanabilir, Ayarlar'dan değişir. Sadece `settings` tablosunda durur.
+- **Sesler:** dosya yok, WebAudio ile üretilir. İş ekleme, iş, alışkanlık ve sinyal bitirme, odak başlangıcı ve bitişi. Ayarlar'dan kapanır.
+- **İkonlar:** Phosphor Icons 2.1.1 (MIT), uygulamanın içinde durur. Lisansı: `src/core/phosphor-license.txt`.
 
 ## 7. Şimdilik yok
 

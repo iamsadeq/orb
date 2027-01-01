@@ -1,37 +1,81 @@
 .dashboard {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   height: 100vh;
+  font-size: 14px;
+  background: var(--bg);
 }
 
-.dashboard nav {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 20px 12px;
-  border-right: 1px solid var(--line);
-  background: radial-gradient(300px 420px at 0% 100%, rgba(196, 192, 220, 0.12), transparent);
+kbd {
+  padding: 0 5px;
+  border-radius: 5px;
+  font: 500 11px/18px var(--font-mono);
+  color: var(--ink-2);
+  background: var(--hover);
 }
 
-.dashboard .brand {
+.title-bar .command {
   display: flex;
+  flex: 0 1 380px;
   align-items: center;
   gap: 10px;
-  margin-bottom: 16px;
-  padding: 0 12px;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  height: 30px;
+  padding: 0 8px 0 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-3);
+  text-align: left;
+  background: var(--selected);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.title-bar .command:hover {
+  color: var(--ink);
+}
+
+.title-bar .command span {
+  flex: 1;
+}
+
+.title-bar .command .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.dashboard .body {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  min-height: 0;
+}
+
+/* The menu */
+
+.dashboard nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 10px;
+  border-right: 1px solid var(--line);
+  user-select: none;
 }
 
 .dashboard nav button {
-  width: 100%;
-  height: 44px;
-  padding: 0 12px;
-  border-radius: 12px;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
   color: var(--ink-2);
   text-align: left;
   background: none;
+  transition:
+    color 0.15s,
+    background 0.15s;
 }
 
 .dashboard nav button:hover {
@@ -41,37 +85,114 @@
 
 .dashboard nav button[aria-current] {
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.1);
 }
 
-.dashboard nav .last {
-  margin-top: auto;
+/* One light that slides to the open page. */
+.dashboard nav [aria-current] {
+  anchor-name: --open-page;
 }
+
+.dashboard nav::before {
+  position: absolute;
+  position-anchor: --open-page;
+  inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+  z-index: 0;
+  border-radius: 9px;
+  content: "";
+  background: var(--selected);
+  transition: inset 0.4s var(--ease);
+}
+
+.dashboard .local {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: auto 0 8px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.dashboard .local i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lavender);
+}
+
+@media (max-width: 1000px) {
+  .dashboard .body {
+    grid-template-columns: 57px minmax(0, 1fr);
+  }
+
+  .dashboard nav span,
+  .dashboard .local {
+    display: none;
+  }
+
+  .dashboard nav button:nth-last-child(2) {
+    margin-top: auto;
+  }
+}
+
+/* A page */
 
 .dashboard main {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
-  align-content: start;
-  gap: 36px 32px;
+  container: page / inline-size;
   overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(245, 245, 247, 0.25) transparent;
   /* Room for the undo message under the last row. */
-  padding: 36px 40px 104px;
+  padding: 28px 36px 84px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  background: radial-gradient(620px 300px at 82% -6%, var(--bloom), transparent)
+    no-repeat;
+}
+
+.dashboard main > * {
+  max-width: 1400px;
+  margin-inline: auto;
+  animation: page-in 0.45s var(--ease);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.page-head > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.page-head h1 {
+  margin: 0;
+  padding-bottom: 2px;
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.page-head p {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .dashboard h2 {
   margin: 0;
-  font-size: 24px;
-  line-height: 1.25;
+  font-size: 16px;
+  line-height: 1.5;
   font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.dashboard h3 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .dashboard .hint {
@@ -79,59 +200,140 @@
   color: var(--ink-2);
 }
 
-#screen-time,
-#tasks {
-  grid-column: 1 / -1;
-  padding-top: 28px;
-  border-top: 1px solid var(--line);
+.dashboard .button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.dashboard .button .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* Two columns that become one when there is no room. */
+.dashboard .pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  gap: 28px 34px;
+}
+
+@container page (max-width: 760px) {
+  .dashboard .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .section-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 24px;
-  margin-bottom: 18px;
+  gap: 2px 12px;
+  margin-bottom: 12px;
 }
 
-.field-row {
+.section-head > .aside {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* The round mark */
+
+.check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--ring);
+  transition:
+    scale 0.45s var(--spring),
+    background 0.2s,
+    box-shadow 0.2s;
+}
+
+button:active > .check {
+  scale: 0.8;
+}
+
+.check svg {
+  width: 58%;
+  fill: none;
+  stroke: var(--on-lavender);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: 0.25s var(--ease);
+}
+
+button:hover > .check {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.check.done,
+button:hover > .check.done {
+  background: var(--lavender);
+  box-shadow: none;
+}
+
+.check.done svg {
+  opacity: 1;
+  transform: none;
+}
+
+/* Shown when needed, so the rows stay calm. */
+.row-actions {
   display: flex;
-  gap: 8px;
+  flex: none;
+  opacity: 0;
 }
 
-.field-row input,
-.field-row button {
-  height: 44px;
-  padding: 0 18px;
-  border-radius: 22px;
-}
-
-.field-row input {
-  flex: 1;
-  min-width: 0;
+:hover > .row-actions,
+:focus-within > .row-actions {
+  opacity: 1;
 }
 
 .edit-text {
   flex: 1;
-  min-width: 0;
   width: 100%;
+  min-width: 0;
   height: 32px;
   padding: 0 10px;
-  border-radius: 10px;
+  border-radius: 9px;
 }
 
 .undo {
   position: fixed;
   bottom: 24px;
-  left: calc(50% + 100px);
-  z-index: 1;
+  left: 50%;
+  z-index: 10;
   display: flex;
   gap: 20px;
   max-width: 420px;
-  padding: 12px 20px;
+  padding: 11px 20px;
   border: 1px solid var(--line-strong);
-  border-radius: 24px;
-  background: #1c1c20;
+  border-radius: 22px;
+  font-size: 14px;
+  background: var(--float);
+  box-shadow: 0 16px 40px var(--shadow);
   transform: translateX(-50%);
+  animation: undo-in 0.3s var(--ease);
+}
+
+@keyframes undo-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
 }

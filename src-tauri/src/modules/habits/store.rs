@@ -9,10 +9,11 @@ use crate::core::{
 
 pub const MIGRATIONS: ModuleMigrations = ModuleMigrations {
     module: "habits",
-    migrations: &[Migration {
-        version: 1,
-        name: "create_habits",
-        sql: "CREATE TABLE habits (
+    migrations: &[
+        Migration {
+            version: 1,
+            name: "create_habits",
+            sql: "CREATE TABLE habits (
                   id          INTEGER PRIMARY KEY,
                   name        TEXT    NOT NULL,
                   position    INTEGER NOT NULL,
@@ -25,60 +26,75 @@ pub const MIGRATIONS: ModuleMigrations = ModuleMigrations {
                   created_at TEXT    NOT NULL,
                   PRIMARY KEY (habit_id, day)
               ) STRICT, WITHOUT ROWID;",
-    }],
+        },
+        Migration {
+            version: 2,
+            name: "add_icon",
+            // Empty until the user chooses one; the page then guesses.
+            sql: "ALTER TABLE habits ADD COLUMN icon TEXT;",
+        },
+    ],
 };
 
 #[derive(Serialize, Debug, PartialEq)]
 pub struct Habit {
     pub id: i64,
     pub name: String,
+    pub icon: Option<String>,
     pub done: bool,
 }
 
 pub fn of_day(conn: &Connection, day: &str) -> rusqlite::Result<Vec<Habit>> {
     conn.prepare(
-        "SELECT id, name, EXISTS (SELECT 1 FROM habit_logs WHERE habit_id = habits.id AND day = ?1)
+        "SELECT id, name, icon,
+                EXISTS (SELECT 1 FROM habit_logs WHERE habit_id = habits.id AND day = ?1)
          FROM habits WHERE archived_at IS NULL ORDER BY position, id",
     )?
     .query_map([day], |row| {
         Ok(Habit {
             id: row.get(0)?,
             name: row.get(1)?,
-            done: row.get(2)?,
+            icon: row.get(2)?,
+            done: row.get(3)?,
         })
     })?
     .collect()
 }
 
 #[derive(Serialize, Debug)]
-pub struct Row {
+pub struct History {
     pub id: i64,
     pub name: String,
-    /// One answer per asked day.
-    pub done: Vec<bool>,
+    pub icon: Option<String>,
+    /// Every day it was done, the earliest first.
+    pub days: Vec<String>,
 }
 
-pub fn over(conn: &Connection, days: &[String]) -> rusqlite::Result<Vec<Row>> {
-    let mut logged =
-        conn.prepare("SELECT EXISTS (SELECT 1 FROM habit_logs WHERE habit_id = ?1 AND day = ?2)")?;
-    named(conn, false)?
-        .into_iter()
-        .map(|(id, name)| {
-            let done = days
-                .iter()
-                .map(|day| logged.query_row(params![id, day], |row| row.get(0)))
-                .collect::<rusqlite::Result<_>>()?;
-            Ok(Row { id, name, done })
-        })
-        .collect()
-}
-
-pub fn named(conn: &Connection, archived: bool) -> rusqlite::Result<Vec<(i64, String)>> {
+pub fn history(conn: &Connection) -> rusqlite::Result<Vec<History>> {
+    let mut logged = conn.prepare("SELECT day FROM habit_logs WHERE habit_id = ?1 ORDER BY day")?;
     conn.prepare(
-        "SELECT id, name FROM habits WHERE (archived_at IS NOT NULL) = ?1 ORDER BY position, id",
+        "SELECT id, name, icon FROM habits WHERE archived_at IS NULL ORDER BY position, id",
     )?
-    .query_map([archived], |row| Ok((row.get(0)?, row.get(1)?)))?
+    .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
+    .map(|row| {
+        let (id, name, icon): (i64, _, _) = row?;
+        let days = logged
+            .query_map([id], |row| row.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(History {
+            id,
+            name,
+            icon,
+            days,
+        })
+    })
     .collect()
+}
+
+pub fn archived(conn: &Connection) -> rusqlite::Result<Vec<(i64, String)>> {
+    conn.prepare("SELECT id, name FROM habits WHERE archived_at IS NOT NULL ORDER BY position, id")?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect()
 }
 
 /// An empty name changes nothing.
@@ -90,6 +106,14 @@ pub fn rename(conn: &Connection, id: i64, name: &str) -> rusqlite::Result<()> {
             params![id, name],
         )?;
     }
+    Ok(())
+}
+
+pub fn set_icon(conn: &Connection, id: i64, icon: &str) -> rusqlite::Result<()> {
+    conn.execute(
+        "UPDATE habits SET icon = ?2 WHERE id = ?1",
+        params![id, icon],
+    )?;
     Ok(())
 }
 
@@ -144,16 +168,18 @@ mod tests {
         add(&conn, "Read").unwrap();
         set_done(&conn, "2027-01-01", 1, true).unwrap();
         rename(&conn, 1, "Read a book").unwrap();
+        set_icon(&conn, 1, "book-open").unwrap();
         set_archived(&conn, 1, true).unwrap();
-        let days = ["2026-12-31".to_owned(), "2027-01-01".to_owned()];
-        assert!(over(&conn, &days).unwrap().is_empty());
+        assert!(history(&conn).unwrap().is_empty());
         assert!(of_day(&conn, "2027-01-01").unwrap().is_empty());
-        assert_eq!(named(&conn, true).unwrap().len(), 1);
+        assert_eq!(archived(&conn).unwrap().len(), 1);
 
         set_archived(&conn, 1, false).unwrap();
-        let rows = over(&conn, &days).unwrap();
-        assert_eq!(rows[0].name, "Read a book");
-        assert_eq!(rows[0].done, [false, true]);
+        set_done(&conn, "2026-12-31", 1, true).unwrap();
+        let habits = history(&conn).unwrap();
+        assert_eq!(habits[0].name, "Read a book");
+        assert_eq!(habits[0].icon.as_deref(), Some("book-open"));
+        assert_eq!(habits[0].days, ["2026-12-31", "2027-01-01"]);
     }
 
     #[test]
@@ -172,6 +198,7 @@ mod tests {
             [Habit {
                 id,
                 name: "Read".to_owned(),
+                icon: None,
                 done: true
             }]
         );

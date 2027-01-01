@@ -1,0 +1,23 @@
+.streak {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.streak .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.streak.lit {
+  color: var(--ink);
+}
+
+.streak.lit .icon {
+  color: var(--lavender);
+}

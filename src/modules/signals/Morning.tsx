@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { dayName, useAction, useBackend } from "../../core/backend";
 import { Choices, DayScreen } from "../../core/DayScreen";
+import { greeting, useName } from "../profile/profile";
 import type { DayState, Signal } from "./types";
 import "./morning.css";
 
@@ -16,9 +17,10 @@ type Decision = (typeof DECISIONS)[number]["value"];
 
 export function Morning() {
   const { data: state, error } = useBackend<DayState>("signals_today");
+  const name = useName();
   if (!state) return error ? <p role="alert">{error}</p> : null;
   return (
-    <DayScreen title={state.entered ? "Today" : greeting()} day={state.day}>
+    <DayScreen title={state.entered ? "Today" : greeting(name)} day={state.day}>
       {state.review ? (
         <Review key={state.review.day} day={state.review.day} signals={state.review.signals} />
       ) : (
@@ -26,12 +28,6 @@ export function Morning() {
       )}
     </DayScreen>
   );
-}
-
-function greeting() {
-  const hour = new Date().getHours();
-  if (hour >= 4 && hour < 12) return "Good morning";
-  return hour >= 12 && hour < 18 ? "Good afternoon" : "Good evening";
 }
 
 /** Signals of an earlier day that were never closed. */

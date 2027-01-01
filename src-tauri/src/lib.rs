@@ -3,16 +3,16 @@ mod modules;
 
 use std::{env, error::Error};
 
-use tauri::{AppHandle, Manager, RunEvent};
+use tauri::{AppHandle, Manager, RunEvent, WindowEvent};
 
 use crate::{
     core::{
-        autostart, db::Db, dialog, log, migrations::ModuleMigrations, recovery, settings, ticker,
-        tray,
+        autostart, db::Db, dialog, log, migrations::ModuleMigrations, recovery, settings, theme,
+        ticker, tray,
     },
     modules::{
-        dashboard, day_end, habits, preferences, signals, tasks, usage, usage::Usage, widget,
-        widget::Widget,
+        dashboard, day_end, focus, focus::Focus, habits, insights, preferences, profile, signals,
+        tasks, usage, usage::Usage, widget, widget::Widget,
     },
 };
 
@@ -52,6 +52,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn Error>> {
     app.manage(Widget::load(&db)?);
     app.manage(db);
     app.manage(Usage::default());
+    app.manage(Focus::default());
     widget::create(app);
     tray::create(app)?;
     ticker::start(app.clone());
@@ -65,6 +66,7 @@ fn reopen(app: &AppHandle, label: &str) {
         dashboard::LABEL => dashboard::open(app),
         day_end::LABEL => day_end::open(app),
         signals::prompt::LABEL => signals::prompt::reopen(app),
+        focus::LABEL => focus::reopen(app),
         _ => {}
     }
 }
@@ -90,6 +92,8 @@ pub fn run() {
             log_page_error,
             dashboard::dashboard_open,
             signals::signals_today,
+            signals::signals_day,
+            signals::signals_two_weeks,
             signals::signals_set_done,
             signals::signals_review,
             signals::signals_save,
@@ -97,9 +101,10 @@ pub fn run() {
             signals::signals_open,
             habits::habits_today,
             habits::habits_add,
-            habits::habits_week,
+            habits::habits_all,
             habits::habits_set_done,
             habits::habits_rename,
+            habits::habits_set_icon,
             habits::habits_set_archived,
             day_end::day_end_open,
             day_end::day_end_save,
@@ -108,11 +113,21 @@ pub fn run() {
             tasks::tasks_set_done,
             tasks::tasks_board,
             tasks::tasks_edit,
+            tasks::tasks_set_minutes,
             tasks::tasks_move,
             tasks::tasks_set_deleted,
             usage::usage_today,
             usage::usage_day,
+            usage::usage_timeline,
             usage::usage_week,
+            usage::usage_week_ago,
+            usage::usage_first_day,
+            usage::usage_set_group,
+            usage::usage_icon,
+            focus::focus_session,
+            focus::focus_set,
+            insights::insights_save_image,
+            insights::insights_show_image,
             preferences::preferences,
             preferences::preferences_set_widget,
             preferences::preferences_set_day_start,
@@ -120,6 +135,10 @@ pub fn run() {
             preferences::preferences_set_autostart,
             preferences::preferences_restore,
             preferences::preferences_open_folder,
+            profile::profile,
+            profile::profile_set_name,
+            profile::profile_set_theme,
+            profile::profile_set_sounds,
             widget::widget_config,
             widget::widget_set_collapsed,
             widget::widget_resize,
@@ -139,6 +158,20 @@ pub fn run() {
             RunEvent::ExitRequested {
                 code: None, api, ..
             } => api.prevent_exit(),
+            // The widgets are see-through and have no background.
+            RunEvent::WindowEvent {
+                label,
+                event: WindowEvent::ThemeChanged(theme),
+                ..
+            } if matches!(
+                label.as_str(),
+                dashboard::LABEL | day_end::LABEL | signals::prompt::LABEL
+            ) =>
+            {
+                if let Some(window) = app.get_webview_window(&label) {
+                    let _ = window.set_background_color(Some(theme::background(theme)));
+                }
+            }
             RunEvent::Exit => {
                 usage::save(app);
             }

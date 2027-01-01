@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { playAfter } from "./sound";
 
 type Options = {
   args?: Record<string, unknown>;
@@ -48,6 +49,7 @@ export function useAction() {
   const run = useCallback(async (command: string, args?: Record<string, unknown>) => {
     try {
       await invoke(command, args);
+      playAfter(command, args);
       setError(null);
       return true;
     } catch (reason) {
@@ -64,6 +66,28 @@ export function duration(minutes: number) {
   const rest = minutes % 60;
   if (hours === 0) return `${rest} min`;
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
+
+/** 335 becomes "5:35". */
+export function shortDuration(minutes: number) {
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+/** Milliseconds since 1970 become "14:05". */
+export function timeOfDay(time: number) {
+  return new Date(time).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+}
+
+/** The day `count` days after another one, or before it. */
+export function addDays(day: string, count: number) {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + count);
+  return date.toISOString().slice(0, 10);
+}
+
+/** "2027-01-01" becomes "January 1". */
+export function monthDay(day: string) {
+  return new Date(`${day}T00:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" });
 }
 
 /** "2027-01-01" becomes "Fri". */

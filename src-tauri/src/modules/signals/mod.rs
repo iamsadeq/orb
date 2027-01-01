@@ -1,11 +1,12 @@
 pub mod prompt;
 pub mod store;
 
+use serde::Serialize;
 use tauri::{AppHandle, State, WebviewWindow};
 
 pub use prompt::{open, prompt_if_due};
 pub use store::MIGRATIONS;
-use store::{DayState, Entry, MAX_PER_DAY, Reviewed};
+use store::{DayState, Entry, MAX_PER_DAY, Reviewed, Signal};
 
 use crate::core::{clock, db::Db, events};
 
@@ -14,6 +15,31 @@ const NEW_DAY: &str = "A new day has started. Check your signals and save again.
 #[tauri::command]
 pub fn signals_today(db: State<'_, Db>) -> Result<DayState, String> {
     db.with(|conn| store::load(conn, &clock::today(conn)?))
+}
+
+#[derive(Serialize)]
+pub struct Day {
+    day: String,
+    signals: Vec<Signal>,
+}
+
+#[tauri::command]
+pub fn signals_day(db: State<'_, Db>, day: String) -> Result<Vec<Signal>, String> {
+    db.with(|conn| store::signals_of(conn, &day))
+}
+
+/// The last two weeks, today last.
+#[tauri::command]
+pub fn signals_two_weeks(db: State<'_, Db>) -> Result<Vec<Day>, String> {
+    db.with(|conn| {
+        clock::last_days(conn, 14)?
+            .into_iter()
+            .map(|day| {
+                let signals = store::signals_of(conn, &day)?;
+                Ok(Day { day, signals })
+            })
+            .collect()
+    })
 }
 
 #[tauri::command]

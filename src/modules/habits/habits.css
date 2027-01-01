@@ -14,12 +14,18 @@
 }
 
 .habit {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   max-width: 100%;
   border: 1px solid var(--line-strong);
+  background: none;
+}
+
+.habit span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background: none;
 }
 
 .habit:hover {
@@ -28,7 +34,7 @@
 
 .habit[aria-pressed="true"] {
   border-color: var(--lavender);
-  color: #000;
+  color: var(--on-lavender);
   background: var(--lavender);
 }
 

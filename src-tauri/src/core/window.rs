@@ -1,22 +1,30 @@
-use tauri::{AppHandle, Manager, Theme, Url, WebviewUrl, WebviewWindowBuilder, Wry, window::Color};
+use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder, Wry};
 use windows::Win32::Foundation::HWND;
+
+use super::{native, theme};
 
 /// The first three features are the defaults of Tauri's webview layer and have
 /// to be repeated here. The two OneAuth ones stop WebView2 from fetching the
 /// Windows account's name and picture; it only stops with both of them off.
-/// The remaining switches stop its other background requests.
+/// The next switches stop its other background requests, and the last one lets
+/// the timer ring although nobody has clicked on it.
 const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,\
      msOneAuthWAM,msForceOneAuthWAM \
      --disable-background-networking --disable-component-update \
-     --disable-domain-reliability --disable-variations-seed-fetch --no-pings";
+     --disable-domain-reliability --disable-variations-seed-fetch --no-pings \
+     --autoplay-policy=no-user-gesture-required";
 
-/// What all windows share. The page decides what to show from the label.
+/// What all windows share. They have no title bar of their own: the pages draw
+/// one that looks like the rest. The page decides what to show from the label.
 /// Windows must be built off the main thread, or WebView2 can lock up.
 pub fn builder<'a>(app: &'a AppHandle, label: &str) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
+    let theme = theme::current(app).of_window();
+    let shown = theme.unwrap_or_else(native::apps_theme);
     WebviewWindowBuilder::new(app, label, WebviewUrl::default())
         .title(app.package_info().name.as_str())
-        .theme(Some(Theme::Dark))
-        .background_color(Color(0, 0, 0, 255))
+        .theme(theme)
+        .background_color(theme::background(shown))
+        .decorations(false)
         .additional_browser_args(BROWSER_ARGS)
         .on_navigation(is_local)
 }

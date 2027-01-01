@@ -1,0 +1,50 @@
+.title-bar {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 46px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  user-select: none;
+}
+
+.title-bar .brand {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  padding-left: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.window-buttons {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  justify-content: flex-end;
+}
+
+.window-buttons button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  padding: 0;
+  color: var(--ink-2);
+  background: none;
+}
+
+.window-buttons button:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.window-buttons .close:hover {
+  color: #fff;
+  background: #c42b1c;
+}
+
+.window-buttons svg {
+  fill: none;
+  stroke: currentColor;
+}

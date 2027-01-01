@@ -1,0 +1,144 @@
+.insights {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 286px;
+  gap: 32px 40px;
+}
+
+@container page (max-width: 820px) {
+  .insights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .share-card {
+    max-width: 286px;
+  }
+}
+
+.insights .summary {
+  max-width: 34ch;
+  margin: 0 0 24px;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+}
+
+.insights .summary span {
+  color: var(--ink-3);
+}
+
+.week-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  height: clamp(260px, 46vh, 420px);
+}
+
+.week-chart button {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto 20px;
+  padding: 0;
+  border-radius: 12px;
+  background: none;
+}
+
+.week-chart button:hover {
+  background: var(--hover);
+}
+
+.week-chart .column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 0;
+  padding-top: 26px;
+  border-bottom: 1px solid var(--line-strong);
+  /* The columns grow out of the line, one after the other. */
+  animation: grow 0.8s var(--ease) backwards;
+  animation-delay: calc(var(--index) * 45ms);
+}
+
+@keyframes grow {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.week-chart .value {
+  margin-top: -22px;
+  font: 500 12px/20px var(--font-mono);
+  color: var(--ink-2);
+}
+
+.week-chart .column i {
+  width: min(44px, 62%);
+  min-height: 2px;
+  border-radius: 2px;
+}
+
+.week-chart .value + i {
+  border-radius: 5px 5px 2px 2px;
+}
+
+.week-chart .weekday {
+  padding-top: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.week-chart .now {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.week-chart .dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.week-chart .dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tile-hover);
+}
+
+.week-chart .dots .on {
+  background: var(--lavender);
+}
+
+.insights .totals {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.insights .legend {
+  color: var(--ink-2);
+}
+
+.share-card canvas {
+  display: block;
+  width: 100%;
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.share-card .button {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.share-card p {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  text-align: center;
+}

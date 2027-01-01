@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { useAction } from "../../core/backend";
+import { HabitIcon } from "./HabitIcon";
 import "./habits.css";
 
-export type Habit = { id: number; name: string; done: boolean };
+export type Habit = { id: number; name: string; icon: string | null; done: boolean };
 
 type HabitsProps = {
   habits: Habit[];
@@ -25,7 +26,7 @@ export function Habits({ habits, marks, onToggle }: HabitsProps) {
       <h2>Habits</h2>
       {habits.length === 0 && <p className="hint">Add the habits you want to keep track of.</p>}
       <div className="habits">
-        {habits.map(({ id, name }) => (
+        {habits.map(({ id, name, icon }) => (
           <button
             key={id}
             type="button"
@@ -33,7 +34,8 @@ export function Habits({ habits, marks, onToggle }: HabitsProps) {
             aria-pressed={marks[id] ?? false}
             onClick={() => onToggle(id)}
           >
-            {name}
+            <HabitIcon icon={icon} name={name} />
+            <span>{name}</span>
           </button>
         ))}
         <form onSubmit={(event) => void add(event)}>

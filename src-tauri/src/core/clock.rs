@@ -29,6 +29,13 @@ pub fn last_days(conn: &Connection, count: i64) -> rusqlite::Result<Vec<String>>
     Ok(days.map(|day| day.to_string()).collect())
 }
 
+/// The app's day that a moment, in milliseconds since 1970, belongs to.
+pub fn day_of(conn: &Connection, time: i64) -> rusqlite::Result<String> {
+    let time = DateTime::from_timestamp_millis(time).ok_or(rusqlite::Error::InvalidQuery)?;
+    let local = time.with_timezone(&Local).naive_local();
+    Ok(logical_day(local, day_start(conn)?).to_string())
+}
+
 /// Minutes after midnight.
 pub fn day_start(conn: &Connection) -> rusqlite::Result<i64> {
     Ok(number(conn, settings::DAY_START)?.unwrap_or(DEFAULT_DAY_START_MINUTES))

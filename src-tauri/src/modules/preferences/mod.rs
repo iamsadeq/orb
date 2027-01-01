@@ -10,7 +10,7 @@ use crate::{
     core::{
         autostart, clock,
         db::{Backup, Db},
-        events, native, settings,
+        events, native, settings, theme,
     },
     modules::{
         day_end::guard,
@@ -128,6 +128,7 @@ pub fn preferences_restore(
     usage::save(&app);
     usage.during_restore(|| db.restore(&name, MODULES))?;
     widget::reload(&app)?;
+    theme::apply(&app);
     events::data_changed(&app);
     Ok(())
 }

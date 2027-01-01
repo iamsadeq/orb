@@ -133,7 +133,7 @@ pub fn is_open(conn: &Connection, day: &str) -> rusqlite::Result<bool> {
     Ok(day_has(conn, day, "signals_entered_at")? && !day_has(conn, day, "closed_at")?)
 }
 
-fn signals_of(conn: &Connection, day: &str) -> rusqlite::Result<Vec<Signal>> {
+pub fn signals_of(conn: &Connection, day: &str) -> rusqlite::Result<Vec<Signal>> {
     conn.prepare(
         "SELECT id, text, status = 'done' FROM signals
          WHERE day = ?1 AND status <> 'deleted' ORDER BY position, id",

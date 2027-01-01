@@ -77,7 +77,6 @@ fn build(app: &AppHandle) -> tauri::Result<()> {
         .inner_size(320.0, 400.0)
         .visible(false)
         .focused(false)
-        .decorations(false)
         .transparent(true)
         .background_color(Color(0, 0, 0, 0))
         .shadow(false)

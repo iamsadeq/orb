@@ -1,27 +1,18 @@
 .settings {
-  grid-column: 1 / -1;
   max-width: 860px;
-}
-
-.settings h1 {
-  margin: 0 0 12px;
-  padding-bottom: 0.1em;
-  font-size: 40px;
-  line-height: 1.1;
+  margin-inline: 0 auto;
 }
 
 .settings h2 {
-  font-size: 17px;
-  letter-spacing: 0;
+  font-size: 15px;
 }
 
 .settings .hint {
-  font-size: 15px;
   overflow-wrap: anywhere;
 }
 
 .settings section {
-  padding: 20px 0;
+  padding: 18px 0;
   border-top: 1px solid var(--line);
 }
 
@@ -50,10 +41,6 @@
   grid-template-columns: none;
 }
 
-.settings .choices span {
-  padding: 0 18px;
-}
-
 .settings .from {
   display: flex;
   align-items: center;
@@ -61,17 +48,18 @@
   color: var(--ink-2);
 }
 
+.settings .choices span,
 .settings .time,
 .settings .secondary,
 .settings .primary {
-  height: 44px;
-  padding: 0 18px;
-  border-radius: 22px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
 }
 
 .settings .time {
   box-sizing: border-box;
-  width: 88px;
+  width: 78px;
   text-align: center;
 }
 
@@ -93,6 +81,12 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 15px;
   color: var(--ink-2);
+}
+
+.settings .name {
+  width: 220px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
 }

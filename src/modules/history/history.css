@@ -1,0 +1,35 @@
+.day-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.day-buttons .icon-button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line-strong);
+}
+
+.history-day {
+  margin-bottom: 26px;
+}
+
+.history-signals ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-signals li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  overflow-wrap: anywhere;
+}
+
+.history-signals .open {
+  flex: none;
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--ink-3);
+}

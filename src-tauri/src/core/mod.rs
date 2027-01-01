@@ -10,6 +10,7 @@ pub mod native;
 pub mod power;
 pub mod recovery;
 pub mod settings;
+pub mod theme;
 pub mod ticker;
 pub mod tray;
 pub mod window;

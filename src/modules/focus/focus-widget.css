@@ -1,0 +1,100 @@
+/* The window is see-through: only the card is drawn. */
+body:has(.focus-widget) {
+  overflow: hidden;
+  background: none;
+  user-select: none;
+}
+
+:root:has(.focus-widget) {
+  background: none;
+}
+
+.focus-widget {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 0 14px 0 12px;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  background:
+    linear-gradient(180deg, light-dark(#ffffff, #26262b), light-dark(#ececef, #0c0c0e)) padding-box,
+    linear-gradient(180deg, light-dark(#ffffff, #5a5a62), light-dark(#bfbfc7, #2e2e33)) border-box;
+  animation: arrive 0.5s var(--ease);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+.focus-widget .control {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+}
+
+.focus-widget .control:hover {
+  background: var(--hover);
+}
+
+.focus-widget .about {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.focus-widget strong {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-widget.over strong {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.focus-widget .about span {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The buttons take the place of the text's end while the mouse is here. */
+.focus-widget .more {
+  display: none;
+}
+
+.focus-widget:hover .more,
+.focus-widget:focus-within .more,
+.focus-widget.over .more {
+  display: flex;
+}
+
+.focus-widget.over .control {
+  color: var(--on-lavender);
+  background: var(--lavender);
+  animation: call 1.1s ease-in-out 6;
+}
+
+@keyframes call {
+  50% {
+    scale: 0.86;
+  }
+}

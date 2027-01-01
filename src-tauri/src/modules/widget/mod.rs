@@ -1,7 +1,7 @@
 //! The widget window: one window, three ways to sit on the screen.
 
 mod host;
-mod place;
+pub mod place;
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 pub use host::{create, tick};
+use place::parse_position;
 
 use crate::core::{db::Db, settings};
 
@@ -88,11 +89,6 @@ impl Layout {
             })
         })
     }
-}
-
-fn parse_position(text: &str) -> Option<(i32, i32)> {
-    let (x, y) = text.split_once(',')?;
-    Some((x.parse().ok()?, y.parse().ok()?))
 }
 
 #[derive(Serialize, Clone)]
@@ -182,17 +178,5 @@ pub fn widget_resize(app: AppHandle, widget: State<'_, Widget>, width: f64, heig
     if width > 0.0 && height > 0.0 {
         widget.lock().size = Some((width, height));
         host::apply(&app);
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn saved_positions_are_read_back() {
-        assert_eq!(parse_position("1520,-40"), Some((1520, -40)));
-        assert_eq!(parse_position("1520"), None);
-        assert_eq!(parse_position("a,b"), None);
     }
 }

@@ -65,8 +65,28 @@ pub fn tasks_set_deleted(
 }
 
 #[tauri::command]
-pub fn tasks_add(app: AppHandle, db: State<'_, Db>, text: String) -> Result<(), String> {
-    db.with(|conn| store::add(conn, List::Today, &text))?;
+pub fn tasks_add(
+    app: AppHandle,
+    db: State<'_, Db>,
+    text: String,
+    list: Option<List>,
+) -> Result<(), String> {
+    db.with(|conn| store::add(conn, list.unwrap_or(List::Today), &text))?;
+    events::data_changed(&app);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn tasks_set_minutes(
+    app: AppHandle,
+    db: State<'_, Db>,
+    id: i64,
+    minutes: Option<i64>,
+) -> Result<(), String> {
+    if minutes.is_some_and(|minutes| !(1..=store::MAX_MINUTES).contains(&minutes)) {
+        return Err("A task can take between 1 minute and 12 hours.".to_owned());
+    }
+    db.with(|conn| store::set_minutes(conn, id, minutes))?;
     events::data_changed(&app);
     Ok(())
 }

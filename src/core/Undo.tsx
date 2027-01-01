@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 const VISIBLE_MS = 8000;
 
@@ -13,7 +14,8 @@ export function useUndo() {
     return () => clearTimeout(timer);
   }, [step]);
 
-  const notice = step && (
+  // Outside of the page, which would otherwise carry it along.
+  const notice = step && createPortal(
     <div className="undo" role="status">
       <span>{step.message}</span>
       <button
@@ -25,7 +27,8 @@ export function useUndo() {
       >
         Undo
       </button>
-    </div>
+    </div>,
+    document.body,
   );
   const offer = (message: string, undo: () => void) => setStep({ message, undo });
   return { notice, offer };

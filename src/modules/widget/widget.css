@@ -24,8 +24,8 @@ body:has(.widget) {
   box-sizing: border-box;
   border: 1px solid transparent;
   background:
-    linear-gradient(180deg, #26262b, #0c0c0e) padding-box,
-    linear-gradient(180deg, #5a5a62, #2e2e33) border-box;
+    linear-gradient(180deg, light-dark(#ffffff, #26262b), light-dark(#ececef, #0c0c0e)) padding-box,
+    linear-gradient(180deg, light-dark(#ffffff, #5a5a62), light-dark(#bfbfc7, #2e2e33)) border-box;
 }
 
 .card {
@@ -150,7 +150,7 @@ body:has(.widget) {
   box-sizing: border-box;
   width: 28px;
   height: 28px;
-  border: 2px solid rgba(245, 245, 247, 0.45);
+  border: 2px solid var(--ring);
   border-radius: 50%;
 }
 
@@ -166,7 +166,7 @@ body:has(.widget) {
 
 .mark svg {
   fill: none;
-  stroke: #000;
+  stroke: var(--on-lavender);
   stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;

@@ -1,6 +1,9 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useContext, useEffect, useState, type ReactNode } from "react";
 import { Choices } from "../../core/DayScreen";
+import { PageHead } from "../../core/PageHead";
 import { useAction, useBackend } from "../../core/backend";
+import { play, setSounds } from "../../core/sound";
+import { NAME_LENGTH, ProfileContext, THEMES } from "../profile/profile";
 import "./settings.css";
 
 type Preferences = {
@@ -28,6 +31,7 @@ const ON_OFF = [
 export function Settings() {
   const { data, error: readError } = useBackend<Preferences>("preferences");
   const { run, error: actionError } = useAction();
+  const { name, theme, sounds } = useContext(ProfileContext);
   const error = actionError ?? readError;
   if (!data) return error ? <p role="alert">{error}</p> : null;
 
@@ -36,8 +40,32 @@ export function Settings() {
 
   return (
     <div className="settings">
-      <h1>Settings</h1>
+      <PageHead title="Settings" />
       {error && <p role="alert">{error}</p>}
+      <Row title="Your name" text="Orb greets you with it.">
+        <Name name={name ?? ""} onChange={(name) => run("profile_set_name", { name })} />
+      </Row>
+      <Row title="Look" text="Light, dark, or whatever Windows uses.">
+        <Choices
+          name="theme"
+          options={THEMES}
+          value={theme}
+          onChange={(theme) => void run("profile_set_theme", { theme })}
+        />
+      </Row>
+      <Row title="Sounds" text="When you add or finish something, and when the focus time is over.">
+        <Choices
+          name="sounds"
+          options={ON_OFF}
+          value={sounds ? "on" : "off"}
+          onChange={(value) => {
+            const enabled = value === "on";
+            void run("profile_set_sounds", { enabled });
+            setSounds(enabled);
+            play("done");
+          }}
+        />
+      </Row>
       <Row title="Widget" text="On the desktop, in front of every window, or a strip on the right edge.">
         <Choices
           name="widget"
@@ -100,7 +128,7 @@ export function Settings() {
           Open folder
         </button>
       </Row>
-      <p className="hint">Orb {data.version}. Everything stays on this computer.</p>
+      <p className="hint">Orb {data.version}. Everything stays on this computer. Icons by Phosphor.</p>
     </div>
   );
 }
@@ -169,6 +197,25 @@ function Backups({ backups, onRestore }: BackupsProps) {
   );
 }
 
+type NameProps = { name: string; onChange: (name: string) => Promise<boolean> };
+
+function Name({ name, onChange }: NameProps) {
+  const [text, setText] = useState(name);
+  useEffect(() => setText(name), [name]);
+  return (
+    <input
+      className="name"
+      aria-label="Your name"
+      placeholder="No name"
+      value={text}
+      maxLength={NAME_LENGTH}
+      onChange={(event) => setText(event.target.value)}
+      onBlur={() => void (text.trim() !== name && onChange(text))}
+      onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+    />
+  );
+}
+
 type TimeProps = {
   label: string;
   minutes: number;
@@ -205,10 +252,11 @@ function clock(minutes: number) {
 }
 
 function when(time: string) {
-  return new Date(time).toLocaleString("en-GB", {
+  return new Date(time).toLocaleString("en-US", {
     day: "numeric",
     month: "long",
     hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23",
   });
 }

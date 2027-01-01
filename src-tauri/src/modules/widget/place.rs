@@ -24,6 +24,12 @@ pub fn strip(wanted_top: i32, size: (i32, i32), work: Area) -> (i32, i32) {
     )
 }
 
+/// "1520,-40", as it is kept in the settings.
+pub fn parse_position(text: &str) -> Option<(i32, i32)> {
+    let (x, y) = text.split_once(',')?;
+    Some((x.parse().ok()?, y.parse().ok()?))
+}
+
 /// Top-left wins when the widget is larger than the screen.
 fn clamp(value: i32, low: i32, high: i32) -> i32 {
     value.min(high).max(low)
@@ -39,6 +45,13 @@ mod tests {
         right: 1920,
         bottom: 1032,
     };
+
+    #[test]
+    fn saved_positions_are_read_back() {
+        assert_eq!(parse_position("1520,-40"), Some((1520, -40)));
+        assert_eq!(parse_position("1520"), None);
+        assert_eq!(parse_position("a,b"), None);
+    }
 
     #[test]
     fn card_stays_where_it_was_put() {

@@ -1,0 +1,23 @@
+.empty-page {
+  display: grid;
+  justify-items: center;
+  padding: 7vh 24px;
+  text-align: center;
+}
+
+.empty-page svg {
+  width: 92px;
+  height: 92px;
+  margin-bottom: 18px;
+  fill: var(--lavender);
+}
+
+.empty-page .soft {
+  opacity: 0.22;
+}
+
+.empty-page p {
+  max-width: 44ch;
+  margin: 4px 0 0;
+  color: var(--ink-2);
+}

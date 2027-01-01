@@ -4,7 +4,7 @@ use tauri::{AppHandle, State};
 
 use serde::Serialize;
 pub use store::MIGRATIONS;
-use store::{Habit, Row};
+use store::{Habit, History};
 
 use crate::core::{clock, db::Db, events};
 
@@ -27,25 +27,22 @@ pub struct Archived {
 }
 
 #[derive(Serialize)]
-pub struct Week {
-    /// Seven days, today last.
-    days: Vec<String>,
-    habits: Vec<Row>,
+pub struct Habits {
+    today: String,
+    habits: Vec<History>,
     archived: Vec<Archived>,
 }
 
 #[tauri::command]
-pub fn habits_week(db: State<'_, Db>) -> Result<Week, String> {
+pub fn habits_all(db: State<'_, Db>) -> Result<Habits, String> {
     db.with(|conn| {
-        let days = clock::last_days(conn, 7)?;
-        let habits = store::over(conn, &days)?;
-        let archived = store::named(conn, true)?
+        let archived = store::archived(conn)?
             .into_iter()
             .map(|(id, name)| Archived { id, name })
             .collect();
-        Ok(Week {
-            days,
-            habits,
+        Ok(Habits {
+            today: clock::today(conn)?,
+            habits: store::history(conn)?,
             archived,
         })
     })
@@ -72,6 +69,18 @@ pub fn habits_rename(
     name: String,
 ) -> Result<(), String> {
     db.with(|conn| store::rename(conn, id, &name))?;
+    events::data_changed(&app);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn habits_set_icon(
+    app: AppHandle,
+    db: State<'_, Db>,
+    id: i64,
+    icon: String,
+) -> Result<(), String> {
+    db.with(|conn| store::set_icon(conn, id, &icon))?;
     events::data_changed(&app);
     Ok(())
 }

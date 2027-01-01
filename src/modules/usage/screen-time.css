@@ -1,12 +1,13 @@
 .screen-time {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-  gap: 28px 48px;
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
 }
 
-.screen-time .totals {
+.screen-time > .section-head > span:not(.legend) {
+  border-radius: 4px;
   color: var(--ink-2);
-  cursor: help;
+  font-variant-numeric: tabular-nums;
 }
 
 .screen-time strong {
@@ -14,108 +15,6 @@
   color: var(--ink);
 }
 
-.screen-time ul {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.screen-time li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 5px 12px;
-}
-
-.screen-time .name {
-  overflow: hidden;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.screen-time .track {
-  grid-column: 1 / -1;
-  height: 8px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.screen-time .track span {
-  display: block;
-  min-width: 8px;
-  height: 100%;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #8a8a90, #e4e4ea);
-}
-
-.screen-time .day > .text-button {
-  margin-top: 14px;
-}
-
-.screen-time .week {
-  display: flex;
-  flex-direction: column;
-}
-
-.screen-time .bars,
-.screen-time .labels {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.screen-time .bars {
-  height: 240px;
-  border-bottom: 1px solid var(--line-strong);
-}
-
-.screen-time .bars button {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  /* Without this the bars would push the numbers out of the chart. */
-  min-height: 0;
-  height: 100%;
-  padding: 24px 0 0;
-  position: relative;
-  background: none;
-}
-
-.screen-time .bar {
-  border-radius: 8px 8px 0 0;
-  background: rgba(245, 245, 247, 0.28);
-}
-
-.screen-time button:hover .bar {
-  background: rgba(245, 245, 247, 0.42);
-}
-
-.screen-time [aria-pressed="true"] .bar,
-.screen-time [aria-pressed="true"]:hover .bar {
-  background: var(--lavender);
-}
-
-.screen-time .value {
-  font: 500 13px/24px var(--font-mono);
-  margin-top: -24px;
-}
-
-.screen-time .labels {
-  padding-top: 6px;
-  font-size: 14px;
-  color: var(--ink-2);
-  text-align: center;
-}
-
-.screen-time .now {
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.screen-time .week .hint {
-  margin-top: 14px;
-  font-size: 14px;
+.screen-time > .pair {
+  margin-top: 20px;
 }

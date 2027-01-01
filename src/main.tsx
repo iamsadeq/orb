@@ -1,12 +1,17 @@
-import { StrictMode } from "react";
+import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import "@fontsource-variable/rethink-sans";
 import "@fontsource-variable/jetbrains-mono";
 import "./styles.css";
 import { invoke } from "@tauri-apps/api/core";
+import { useBackend } from "./core/backend";
+import { setSounds } from "./core/sound";
 import { Dashboard } from "./modules/dashboard/Dashboard";
 import { Evening } from "./modules/day-end/Evening";
+import { FocusWidget } from "./modules/focus/FocusWidget";
+import { Welcome } from "./modules/profile/Welcome";
+import { ProfileContext, type Profile } from "./modules/profile/profile";
 import { Morning } from "./modules/signals/Morning";
 import { Widget } from "./modules/widget/Widget";
 
@@ -16,15 +21,36 @@ const SCREENS: Record<string, () => React.ReactNode> = {
   morning: Morning,
   evening: Evening,
   widget: Widget,
+  focus: FocusWidget,
 };
-const Screen = SCREENS[getCurrentWindow().label] ?? Dashboard;
+const label = getCurrentWindow().label;
+const Screen = SCREENS[label] ?? Dashboard;
+/** These ask for the name first, if nobody has yet. */
+const WELCOMES = ["main", "morning"].includes(label);
+
+function Root() {
+  const { data: profile, error } = useBackend<Profile>("profile");
+  const sounds = profile?.sounds ?? false;
+  useEffect(() => setSounds(sounds), [sounds]);
+  if (!profile) return error ? <p role="alert">{error}</p> : null;
+  return (
+    <ProfileContext value={profile}>
+      {WELCOMES && profile.name === null ? <Welcome /> : <Screen />}
+    </ProfileContext>
+  );
+}
 
 const report = (message: unknown) => void invoke("log_page_error", { message: String(message) });
 window.addEventListener("error", (event) => report(event.message));
 window.addEventListener("unhandledrejection", (event) => report(event.reason));
 
+// "Reload" and "Save as" make no sense here. Text fields keep their menu.
+window.addEventListener("contextmenu", (event) => {
+  if (!(event.target instanceof HTMLInputElement)) event.preventDefault();
+});
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <Screen />
+    <Root />
   </StrictMode>,
 );

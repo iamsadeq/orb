@@ -7,6 +7,9 @@ use crate::core::{
     migrations::{Migration, ModuleMigrations},
 };
 
+/// Nobody plans a longer task for one day.
+pub const MAX_MINUTES: i64 = 12 * 60;
+
 pub const MIGRATIONS: ModuleMigrations = ModuleMigrations {
     module: "tasks",
     migrations: &[
@@ -29,6 +32,12 @@ pub const MIGRATIONS: ModuleMigrations = ModuleMigrations {
             version: 2,
             name: "add_deleted_at",
             sql: "ALTER TABLE tasks ADD COLUMN deleted_at TEXT;",
+        },
+        Migration {
+            version: 3,
+            name: "add_minutes",
+            // How long the user expects it to take. Empty is fine.
+            sql: "ALTER TABLE tasks ADD COLUMN minutes INTEGER CHECK (minutes > 0);",
         },
     ],
 };
@@ -56,12 +65,13 @@ pub struct Task {
     pub id: i64,
     pub text: String,
     pub done: bool,
+    pub minutes: Option<i64>,
 }
 
 /// Open tasks of a list, and the ones finished during `day`.
 pub fn of_list(conn: &Connection, list: List, day: &str) -> rusqlite::Result<Vec<Task>> {
     conn.prepare(
-        "SELECT id, text, done_at IS NOT NULL FROM tasks
+        "SELECT id, text, done_at IS NOT NULL, minutes FROM tasks
          WHERE list = ?1 AND deleted_at IS NULL AND (done_day IS NULL OR done_day = ?2)
          ORDER BY position, id",
     )?
@@ -70,22 +80,82 @@ pub fn of_list(conn: &Connection, list: List, day: &str) -> rusqlite::Result<Vec
             id: row.get(0)?,
             text: row.get(1)?,
             done: row.get(2)?,
+            minutes: row.get(3)?,
         })
     })?
     .collect()
 }
 
+/// A time at the end of the text, like "30m", is taken as how long it takes.
 pub fn add(conn: &Connection, list: List, text: &str) -> rusqlite::Result<()> {
-    let text = text.trim();
+    let (text, minutes) = split_minutes(text.trim());
     if text.is_empty() {
         return Ok(());
     }
     conn.execute(
-        "INSERT INTO tasks (text, list, position, created_at)
-         VALUES (?1, ?2, (SELECT COALESCE(MAX(position), 0) + 1 FROM tasks WHERE list = ?2), ?3)",
-        params![text, list.key(), clock::utc_text(Utc::now())],
+        "INSERT INTO tasks (text, list, position, created_at, minutes)
+         VALUES (?1, ?2, (SELECT COALESCE(MAX(position), 0) + 1 FROM tasks WHERE list = ?2), ?3, ?4)",
+        params![text, list.key(), clock::utc_text(Utc::now()), minutes],
     )?;
     Ok(())
+}
+
+pub fn set_minutes(conn: &Connection, id: i64, minutes: Option<i64>) -> rusqlite::Result<()> {
+    conn.execute(
+        "UPDATE tasks SET minutes = ?2 WHERE id = ?1",
+        params![id, minutes],
+    )?;
+    Ok(())
+}
+
+/// "Edit photos 1h 30m" becomes "Edit photos" and 90. Also understands "45 min".
+fn split_minutes(text: &str) -> (&str, Option<i64>) {
+    let plain = (text, None);
+    let Some((rest, last)) = last_word(text) else {
+        return plain;
+    };
+    // The unit may be a word of its own.
+    let (rest, number, unit) = if last.starts_with(|c: char| c.is_ascii_digit()) {
+        let end = last.find(|c: char| !c.is_ascii_digit());
+        let (number, unit) = last.split_at(end.unwrap_or(last.len()));
+        (rest, number, unit)
+    } else {
+        match last_word(rest) {
+            Some((before, number)) => (before, number, last),
+            None => return plain,
+        }
+    };
+    let (Ok(number), false) = (number.parse::<i64>(), rest.is_empty()) else {
+        return plain;
+    };
+    let minutes = match unit.to_lowercase().as_str() {
+        // More than that is rather "Swim 400m".
+        "m" | "min" | "mins" | "minutes" | "dk" | "dakika" if number <= 240 => number,
+        "h" | "hr" | "hour" | "hours" | "sa" | "saat" => number.saturating_mul(60),
+        _ => return plain,
+    };
+    if !(1..=MAX_MINUTES).contains(&minutes) {
+        return plain;
+    }
+    // "1h" may stand in front of the minutes.
+    match split_minutes(rest) {
+        (text, Some(hours))
+            if minutes < 60 && hours % 60 == 0 && hours + minutes <= MAX_MINUTES =>
+        {
+            (text, Some(hours + minutes))
+        }
+        _ => (rest, Some(minutes)),
+    }
+}
+
+/// Everything before the last word, and that word.
+fn last_word(text: &str) -> Option<(&str, &str)> {
+    let text = text.trim_end();
+    let start = text.rfind(char::is_whitespace).map_or(0, |at| {
+        at + text[at..].chars().next().map_or(0, char::len_utf8)
+    });
+    let (rest, word) = text.split_at(start);
+    (!word.is_empty()).then(|| (rest.trim_end(), word))
 }
 
 /// Empty text changes nothing.
@@ -173,6 +243,26 @@ mod tests {
         assert_eq!(texts(&conn, List::Week), ["week", "b"]);
         set_deleted(&conn, 1, false).unwrap();
         assert_eq!(texts(&conn, List::Week), ["a", "week", "b"]);
+    }
+
+    #[test]
+    fn a_time_at_the_end_is_the_length_of_the_task() {
+        for (typed, text, minutes) in [
+            ("Edit photos 30m", "Edit photos", Some(30)),
+            ("Edit photos 45 min", "Edit photos", Some(45)),
+            ("Edit photos 2h", "Edit photos", Some(120)),
+            ("Edit photos 1h 30m", "Edit photos", Some(90)),
+            ("Çekim planı 20 dk", "Çekim planı", Some(20)),
+            ("Read chapter 4", "Read chapter 4", None),
+            ("Print 3 photos", "Print 3 photos", None),
+            ("30m", "30m", None),
+            ("min", "min", None),
+            ("Swim 400m", "Swim 400m", None),
+            ("Nothing 0m", "Nothing 0m", None),
+            ("", "", None),
+        ] {
+            assert_eq!(split_minutes(typed), (text, minutes), "{typed}");
+        }
     }
 
     #[test]

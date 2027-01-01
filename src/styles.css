@@ -1,29 +1,107 @@
-/* Dark theme of iamsadeq.dev */
+/* Both themes of iamsadeq.dev: first the light colour, then the dark one.
+   Windows says which is wanted, as chosen in the settings. */
 :root {
-  --bg: #000000;
-  --ink: #f5f5f7;
-  --ink-2: rgba(245, 245, 247, 0.68);
-  --ink-3: rgba(245, 245, 247, 0.5);
-  --line: rgba(255, 255, 255, 0.09);
-  --line-strong: rgba(255, 255, 255, 0.2);
-  --hover: rgba(255, 255, 255, 0.07);
-  --lavender: #c4c0dc;
-  --chrome: linear-gradient(180deg, #ffffff 8%, #d4d4d9 46%, #8a8a90 96%);
+  color-scheme: light dark;
+
+  --bg: light-dark(#e4e4e7, #000000);
+  --ink: light-dark(#09090b, #f5f5f7);
+  --ink-2: light-dark(rgba(9, 9, 11, 0.74), rgba(245, 245, 247, 0.68));
+  --ink-3: light-dark(rgba(9, 9, 11, 0.6), rgba(245, 245, 247, 0.5));
+  --line: light-dark(rgba(9, 9, 11, 0.12), rgba(255, 255, 255, 0.09));
+  --line-strong: light-dark(rgba(9, 9, 11, 0.22), rgba(255, 255, 255, 0.2));
+  --hover: light-dark(rgba(9, 9, 11, 0.06), rgba(255, 255, 255, 0.07));
+  --selected: light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.1));
+  --ring: light-dark(rgba(9, 9, 11, 0.4), rgba(255, 255, 255, 0.36));
+  --strike: light-dark(rgba(9, 9, 11, 0.4), rgba(255, 255, 255, 0.3));
+
+  /* The one accent: done, chosen, today. */
+  --lavender: light-dark(#7066b0, #c4c0dc);
+  --on-lavender: light-dark(#ffffff, #111111);
+  --lavender-soft: light-dark(rgba(112, 102, 176, 0.16), rgba(196, 192, 220, 0.16));
+  --alert: light-dark(#a3241a, #ffb4a8);
+
+  /* Empty places: tracks, tiles that are not done. */
+  --track: light-dark(#d2d2d8, #232327);
+  --tile: light-dark(#d2d2d8, #17171a);
+  --tile-hover: light-dark(#b9b9c1, #3a3a41);
+  /* What lies on the page, and what floats above it. */
+  --well: light-dark(#f4f4f6, #121215);
+  --chip: light-dark(#ffffff, #1c1c20);
+  --float: light-dark(#fbfbfc, #1a1a1e);
+  --shadow: light-dark(rgba(9, 9, 11, 0.24), rgba(0, 0, 0, 0.8));
+  --bloom: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.085));
+  --card: linear-gradient(180deg, light-dark(#fdfdfe, #151518), light-dark(#f2f2f4, #0b0b0d));
+  --card-hover: linear-gradient(180deg, light-dark(#ffffff, #1b1b1f), light-dark(#f8f8fa, #101013));
+  --edge: linear-gradient(
+    135deg,
+    light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.34)),
+    light-dark(rgba(9, 9, 11, 0.14), rgba(255, 255, 255, 0.1)) 26%,
+    light-dark(rgba(9, 9, 11, 0.07), rgba(255, 255, 255, 0.05)) 55%,
+    light-dark(rgba(9, 9, 11, 0.2), rgba(255, 255, 255, 0.18))
+  );
+  --solid: linear-gradient(180deg, light-dark(#111114, #ffffff), light-dark(#27272b, #e4e4ea));
+  --on-solid: light-dark(#ffffff, #000000);
+  --chrome: linear-gradient(
+    180deg,
+    light-dark(#09090b, #ffffff) 8%,
+    light-dark(#27272a, #d4d4d9) 48%,
+    light-dark(#52525b, #8a8a90) 96%
+  );
+
+  /* The groups of apps. Checked against each other for colour blindness. */
+  --create: light-dark(#7a6bd0, #9d8fdd);
+  --code: light-dark(#00907a, #2f9d8a);
+  --browse: light-dark(#a87a00, #b98a2e);
+  --chat: light-dark(#b52b3c, #c44f4f);
+  --other: light-dark(#8a8a93, #5c5c63);
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Goes a little too far and comes back. */
+  --spring: linear(0, 0.36 9%, 0.84 21%, 1.06 32%, 1.1 39%, 1.05 52%, 0.99 68%, 1);
   --font-sans: "Rethink Sans Variable", "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono Variable", Consolas, monospace;
 
-  color-scheme: dark;
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.5;
   color: var(--ink);
   background: var(--bg);
+  /* Changing the theme is a soft change, not a flash. */
+  transition:
+    --bg 0.4s,
+    --ink 0.4s,
+    --ink-2 0.4s,
+    --ink-3 0.4s;
+}
+
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
+}
+
+@property --ink-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #bbb;
+}
+
+@property --ink-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #888;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(600px 400px at 80% 0%, rgba(255, 255, 255, 0.1), transparent);
+  background: radial-gradient(600px 400px at 80% 0%, var(--bloom), transparent);
 }
 
 h1 {
@@ -42,14 +120,28 @@ button {
   cursor: pointer;
 }
 
+/* Buttons give way a little when they are pressed. */
+.primary,
+.secondary,
+.icon-button {
+  transition:
+    scale 0.35s var(--spring),
+    background-color 0.15s,
+    color 0.15s;
+}
+
+:is(.primary, .secondary, .icon-button):active:not(:disabled) {
+  scale: 0.95;
+}
+
 button:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
 .primary {
-  color: #000;
-  background: linear-gradient(180deg, #ffffff, #e4e4ea);
+  color: var(--on-solid);
+  background: var(--solid);
 }
 
 .secondary {
@@ -66,7 +158,7 @@ input {
   border: 1px solid var(--line-strong);
   color: inherit;
   font: inherit;
-  background: rgba(255, 255, 255, 0.03);
+  background: light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.03));
 }
 
 input::placeholder {
@@ -80,7 +172,7 @@ input::placeholder {
 
 [role="alert"] {
   margin: 12px 0 0;
-  color: #ffb4a8;
+  color: var(--alert);
 }
 
 .text-button {
@@ -112,10 +204,64 @@ input::placeholder {
   background: var(--hover);
 }
 
-.icon-button svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.icon {
+  flex: none;
+  fill: currentColor;
+}
+
+.icon-button .icon {
+  width: 17px;
+  height: 17px;
+}
+
+/* A list that opens in the colours of the app. */
+select {
+  appearance: base-select;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+select::picker-icon {
+  display: none;
+}
+
+::picker(select) {
+  appearance: base-select;
+  margin: 4px 0;
+  padding: 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  font: 500 14px/1.4 var(--font-sans);
+  color: var(--ink);
+  background: var(--float);
+  box-shadow: 0 16px 40px var(--shadow);
+}
+
+option {
+  min-height: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+option:hover,
+option:focus-visible {
+  outline: 0;
+  background: var(--hover);
+}
+
+option::checkmark {
+  color: var(--lavender);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

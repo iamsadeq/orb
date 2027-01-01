@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import logo from "../logo.svg";
+import { TitleBar } from "./TitleBar";
 import { dayName } from "./backend";
 import "./day-screen.css";
 
@@ -9,6 +10,7 @@ type DayScreenProps = { title: string; day: string; detail?: string; children: R
 export function DayScreen({ title, day, detail, children }: DayScreenProps) {
   return (
     <div className="day-screen">
+      <TitleBar />
       <aside>
         <img src={logo} alt="" width="72" height="72" />
         <h1>{title}</h1>

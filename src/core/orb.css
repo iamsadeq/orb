@@ -1,0 +1,59 @@
+.orb {
+  display: block;
+  overflow: visible;
+}
+
+.orb .arc {
+  fill: none;
+  stroke-width: 34;
+  stroke-linecap: round;
+}
+
+.orb .arc:not(.lit) {
+  stroke: var(--arc, light-dark(#cbcbd2, #2b2b30));
+}
+
+.orb .lit {
+  stroke-dasharray: 1 1.2;
+  stroke-dashoffset: 1.1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.8s var(--ease),
+    opacity 0.15s;
+}
+
+.orb .lit.on {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.orb .from {
+  stop-color: light-dark(#8f85cc, #e2dff5);
+}
+
+.orb .to {
+  stop-color: light-dark(#5d5399, #9a95b6);
+}
+
+.orb .halo {
+  stop-color: light-dark(#8f85cc, #c4c0dc);
+}
+
+/* One turn when the last signal is done. */
+.orb .arcs {
+  transform-origin: 256px 256px;
+}
+
+.orb.all .arcs {
+  transform: rotate(360deg);
+  transition: transform 1.5s var(--ease) 0.25s;
+}
+
+.orb .glow {
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+.orb.all .glow {
+  opacity: 1;
+}

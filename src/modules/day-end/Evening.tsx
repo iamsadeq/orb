@@ -2,6 +2,7 @@ import { useState } from "react";
 import { duration, useAction, useBackend } from "../../core/backend";
 import { Choices, DayScreen } from "../../core/DayScreen";
 import { Habits, type Habit } from "../habits/Habits";
+import { useName, withName } from "../profile/profile";
 import type { DayState } from "../signals/types";
 import type { DayUsage } from "../usage/types";
 import "./evening.css";
@@ -56,7 +57,7 @@ function Form({ state, habits }: { state: DayState; habits: Habit[] }) {
   };
 
   return (
-    <DayScreen title="How was today?" day={day} detail={recap.join(", ")}>
+    <DayScreen title={`${withName("How was today", useName())}?`} day={day} detail={recap.join(", ")}>
       <div className="evening">
         <section>
           <h2>Signals</h2>

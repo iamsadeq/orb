@@ -1,0 +1,155 @@
+.task-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  border-bottom: 1px solid var(--line);
+}
+
+.task .toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 9px 0;
+  font-weight: 400;
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: none;
+}
+
+.task .toggle > span:last-child {
+  min-width: 0;
+}
+
+.task [aria-pressed="true"] {
+  color: var(--ink-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--strike);
+}
+
+/* On top of the text instead of beside it: a narrow column needs the room. */
+.task {
+  position: relative;
+  transition:
+    opacity 0.3s,
+    translate 0.4s var(--ease);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+.task .row-actions {
+  position: absolute;
+  right: 74px;
+  padding-left: 18px;
+  background: linear-gradient(90deg, transparent, var(--bg) 18px);
+  pointer-events: none;
+}
+
+.task:hover .row-actions,
+.task:focus-within .row-actions {
+  pointer-events: auto;
+}
+
+.task .minutes {
+  flex: none;
+  justify-content: flex-end;
+  min-width: 68px;
+  height: 26px;
+  padding: 0 6px;
+  font: 500 12px/26px var(--font-mono);
+  color: var(--ink-3);
+  text-align: right;
+}
+
+.task .minutes:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.task .minutes.none {
+  opacity: 0;
+}
+
+.task:hover .minutes.none,
+.task:focus-within .minutes.none {
+  opacity: 1;
+}
+
+.task[draggable="true"] {
+  cursor: grab;
+}
+
+.task.dragged {
+  opacity: 0.4;
+}
+
+.task.target {
+  box-shadow: 0 -2px 0 -1px var(--lavender);
+}
+
+.add-task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 42px;
+  padding: 0;
+  font-weight: 400;
+  color: var(--ink-3);
+  text-align: left;
+  background: none;
+}
+
+.add-task:hover {
+  color: var(--ink);
+}
+
+.task-progress {
+  height: 4px;
+  margin-bottom: 6px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--track);
+}
+
+.task-progress span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--lavender);
+  transition: width 0.5s var(--ease);
+}
+
+.task-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 34px;
+}
+
+@container page (max-width: 700px) {
+  .task-columns {
+    gap: 22px;
+  }
+}
+
+.task-column {
+  min-height: 220px;
+  margin: -10px;
+  padding: 10px;
+  border-radius: 16px;
+}
+
+.task-column.target {
+  background: var(--hover);
+}

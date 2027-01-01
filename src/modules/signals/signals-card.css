@@ -1,0 +1,96 @@
+.signals-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+  box-sizing: border-box;
+  min-height: 272px;
+  padding: 24px 28px 24px 26px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background:
+    var(--card) padding-box,
+    var(--edge) border-box;
+}
+
+.signals-card .orb {
+  width: 214px;
+  height: 214px;
+}
+
+.signals-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signals-card li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.signals-card li + li {
+  border-top: 1px solid var(--line);
+}
+
+.signals-card .signal {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 13px 0;
+  font-size: 17px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: none;
+}
+
+.signals-card .signal .check {
+  width: 24px;
+  height: 24px;
+}
+
+.signals-card [aria-pressed="true"] {
+  color: var(--ink-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--strike);
+}
+
+.signals-card > .icon-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: var(--ink-3);
+}
+
+.signals-card .empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.signals-card .empty h2 {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.signals-card .empty .button {
+  margin-top: 10px;
+}
+
+@container page (max-width: 1000px) {
+  .signals-card {
+    gap: 22px;
+    padding: 22px;
+  }
+
+  .signals-card .orb {
+    width: 160px;
+    height: 160px;
+  }
+}

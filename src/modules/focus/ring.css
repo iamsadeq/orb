@@ -1,0 +1,12 @@
+.ring {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: var(--track);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+}
+
+.ring .left {
+  stroke: var(--lavender);
+}
