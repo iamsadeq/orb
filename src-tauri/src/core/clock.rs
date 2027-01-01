@@ -18,8 +18,12 @@ pub fn today(conn: &Connection) -> rusqlite::Result<String> {
 }
 
 fn current_day(conn: &Connection) -> rusqlite::Result<NaiveDate> {
-    let day = logical_day(Local::now().naive_local(), day_start(conn)?);
-    Ok(day + Duration::days(dev_offset(conn)?))
+    Ok(logical_day(now(conn)?, day_start(conn)?))
+}
+
+/// What the clock on the wall shows.
+pub fn now(conn: &Connection) -> rusqlite::Result<NaiveDateTime> {
+    Ok(Local::now().naive_local() + Duration::days(dev_offset(conn)?))
 }
 
 /// The last `count` days, today last.

@@ -26,6 +26,7 @@ type Preferences = {
   remindFrom: number;
   autostart: boolean;
   canAutostart: boolean;
+  messagesBlocked: boolean;
   version: string;
   dataDir: string;
   backups: { name: string; time: string }[];
@@ -43,10 +44,10 @@ export function Settings() {
   const { data, error: readError } = useBackend<Preferences>("preferences");
   const { data: day } = useBackend<DayState>("signals_today");
   const { run, error: actionError } = useAction();
-  const { change, error: calendarError } = useOptions();
+  const { options, change, error: calendarError } = useOptions();
   const { name, theme, sounds, language } = useContext(ProfileContext);
   const error = actionError ?? calendarError ?? readError;
-  if (!data || !day) return error ? <p role="alert">{error}</p> : null;
+  if (!data || !day || !options) return error ? <p role="alert">{error}</p> : null;
 
   const s = t.settings;
   const remind = (enabled: boolean, from: number) =>
@@ -131,6 +132,14 @@ export function Settings() {
         </Row>
       </Group>
       <Group title={s.groups.calendar}>
+        <Row title={s.plans} text={data.messagesBlocked ? s.plansBlocked : s.plansHint}>
+          <Choices
+            name="plans"
+            options={onOff()}
+            value={options.remind ? "on" : "off"}
+            onChange={(value) => change({ remind: value === "on" })}
+          />
+        </Row>
         <Row title={s.mainCalendar} text={s.mainCalendarHint}>
           <Choices
             name="main"

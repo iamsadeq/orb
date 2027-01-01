@@ -1,11 +1,15 @@
 //! What the user plans for a day, and how the calendar looks. The page knows
 //! the three calendars and the special days; here are only the user's choices.
 
+mod reminder;
 mod store;
 
 use tauri::{AppHandle, State};
 
+pub use reminder::{Reminders, tick};
 pub use store::MIGRATIONS;
+
+use reminder::Coming;
 use store::{NewPlan, Options, Plan};
 
 use crate::core::{db::Db, events};
@@ -42,6 +46,12 @@ pub fn calendar_set_deleted(
     db.with(|conn| store::set_deleted(conn, id, deleted))?;
     events::data_changed(&app);
     Ok(())
+}
+
+/// The plans with a time of the next days, from the widget.
+#[tauri::command]
+pub fn calendar_expect(reminders: State<'_, Reminders>, coming: Vec<Coming>) {
+    reminders.expect(coming);
 }
 
 #[tauri::command]

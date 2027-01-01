@@ -7,6 +7,7 @@ import { dayName, duration } from "../../core/dates";
 import { Icon } from "../../core/Icon";
 import { t } from "../../core/i18n";
 import { DayNotes } from "../calendar/DayNotes";
+import { useReminders } from "../calendar/useReminders";
 import type { DayState } from "../signals/types";
 import type { DayUsage } from "../usage/types";
 import "./widget.css";
@@ -25,6 +26,7 @@ export function Widget() {
   const { run, error: actionError } = useAction();
   const [open, setOpen] = useState(false);
   const root = useWindowSize();
+  useReminders(day?.day);
 
   const error = actionError ?? dayError ?? taskError;
   const ready = config && day && tasks;

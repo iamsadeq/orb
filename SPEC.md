@@ -199,8 +199,17 @@ Onaylanan tasarım `tasarim/v2/` içindedir. Yukarıdaki bölümlerle çelişirs
 - **Açık/koyu düğmesi:** sol menüde "Only on this computer" yazısının hemen üstünde. Dar menüde tek simge.
 - **Takvim:** miladi, hicri (Ümmü'l-Kura) ve İran takvimi. Biri ana takvimdir, diğerleri yanında küçük yazar. Haftanın ilk günü ve hicri tarihin bir gün kayması ayarlanır.
 - **Özel günler:** dört küme: dünya, dini günler, Türkiye, Fars kültürü. Hepsi uygulamanın içinde hesaplanır, internetten alınmaz. Kandiller başladıkları akşam gösterilir. Siyasi günler, Regaib ve mezhebe özel günler listede yok.
-- **Planlar:** gün, istenirse saat, istenirse tekrar (her hafta, ay, yıl). Saat gelince uyarı vermez. Planlar Today, widget ve sabah penceresinde görünür.
+- **Planlar:** gün, istenirse saat, istenirse tekrar (her hafta, ay, yıl). Planlar Today, widget ve sabah penceresinde görünür.
 - **Ayarlar:** beş kart: siz, gününüz, takvim, bu bilgisayar, verileriniz.
+
+### Sürüm 0.3.1: plan hatırlatması
+
+- **Bildirim:** saati olan planın saati gelince Windows bildirimi çıkar: plan metni ve saati. Siz kapatana kadar ekranda kalır. Üstüne tıklayınca Orb'un takvimi o günde açılır. Saatsiz planlar bildirim vermez.
+- **Geç kalan:** bilgisayar kapalıysa ya da uykudaysa bildirim Orb yeniden çalışınca gelir, ama sadece o günün planları için. Her plan bir kez hatırlatılır.
+- **Gün:** planın saati gerçek takvim gününe göredir. Gün sınırı (04:00) planın saatini kaydırmaz.
+- **Ayar:** Ayarlar > Takvim > "Plan hatırlatması", başta açık. Orb'un sesleri kapalıysa bildirim de sessizdir. Windows'ta Orb'un bildirimleri kapatılmışsa Ayarlar bunu söyler.
+- **Nasıl çalışır:** tekrar eden planın hangi güne düştüğünü sadece arayüz bilir, çünkü hicri ve İran takvimini o hesaplar. Widget önündeki sekiz günün planlarını Rust'a verir, Rust dakikada bir bakar. Windows'un kendi hicri takvimi 2029'dan sonra tarayıcınınkinden bir gün sapıyor, bu yüzden kullanılmadı.
+- **Windows kaydı:** paketsiz bir program bildirim gösterebilsin diye adı ve simgesi `HKCU\Software\Classes\AppUserModelId\<kimlik>` altına yazılır. Kaldırma programı bu kaydı siler (`src-tauri/installer.nsh`).
 
 ## 7. Şimdilik yok
 

@@ -4,11 +4,11 @@
 use std::path::Path;
 
 use windows::{
-    Win32::System::Registry::{
-        HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ, RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW,
-    },
+    Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_SZ, RegDeleteKeyValueW, RegGetValueW},
     core::{HSTRING, PCWSTR, w},
 };
+
+use super::registry;
 
 /// Passed by Windows at sign-in, so the app starts in the tray without a window.
 pub const ARG: &str = "--autostart";
@@ -27,18 +27,7 @@ pub fn enable(exe: &Path) -> windows::core::Result<()> {
     if read().as_deref() == Some(command.as_str()) {
         return Ok(());
     }
-    let wide: Vec<u16> = command.encode_utf16().chain([0]).collect();
-    unsafe {
-        RegSetKeyValueW(
-            HKEY_CURRENT_USER,
-            RUN_KEY,
-            VALUE_NAME,
-            REG_SZ.0,
-            Some(wide.as_ptr().cast()),
-            (wide.len() * size_of::<u16>()) as u32,
-        )
-        .ok()
-    }
+    registry::write_text(RUN_KEY, VALUE_NAME, &command)
 }
 
 pub fn disable() -> windows::core::Result<()> {

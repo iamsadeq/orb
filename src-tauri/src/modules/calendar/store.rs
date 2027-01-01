@@ -1,4 +1,4 @@
-use chrono::{NaiveDate, Utc};
+use chrono::{NaiveDate, NaiveDateTime, Utc};
 use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
 
@@ -12,6 +12,10 @@ const MAIN: &str = "calendar.main";
 const WEEK_START: &str = "calendar.week_start";
 const SETS: &str = "calendar.sets";
 const HIJRI_SHIFT: &str = "calendar.hijri_shift";
+const REMIND: &str = "calendar.remind";
+/// Until when every plan was told, by the clock on the wall.
+const SETTLED: &str = "calendar.settled";
+const SETTLED_FORMAT: &str = "%Y-%m-%dT%H:%M:%S";
 
 pub const MIGRATIONS: ModuleMigrations = ModuleMigrations {
     module: "calendar",
@@ -175,6 +179,8 @@ pub struct Options {
     sets: Option<Vec<Set>>,
     /// The new moon is seen a day earlier or later in some countries.
     hijri_shift: i64,
+    /// Whether Windows says when the time of a plan has come.
+    remind: bool,
 }
 
 pub fn options(conn: &Connection) -> rusqlite::Result<Options> {
@@ -184,6 +190,7 @@ pub fn options(conn: &Connection) -> rusqlite::Result<Options> {
         week_start: week_start.and_then(|day| u8::try_from(day).ok().filter(|day| *day < 7)),
         sets: settings::get(conn, SETS)?.map(|sets| sets.split(',').filter_map(Set::of).collect()),
         hijri_shift: clock::number(conn, HIJRI_SHIFT)?.unwrap_or(0).clamp(-1, 1),
+        remind: reminds(conn)?,
     })
 }
 
@@ -200,7 +207,21 @@ pub fn set_options(conn: &mut Connection, options: &Options) -> rusqlite::Result
         settings::set(&tx, SETS, &keys.join(","))?;
     }
     settings::set(&tx, HIJRI_SHIFT, &options.hijri_shift.to_string())?;
+    settings::set(&tx, REMIND, if options.remind { "on" } else { "off" })?;
     tx.commit()
+}
+
+pub fn reminds(conn: &Connection) -> rusqlite::Result<bool> {
+    Ok(settings::get(conn, REMIND)?.as_deref() != Some("off"))
+}
+
+pub fn settled(conn: &Connection) -> rusqlite::Result<Option<NaiveDateTime>> {
+    let saved = settings::get(conn, SETTLED)?;
+    Ok(saved.and_then(|text| NaiveDateTime::parse_from_str(&text, SETTLED_FORMAT).ok()))
+}
+
+pub fn set_settled(conn: &Connection, time: NaiveDateTime) -> rusqlite::Result<()> {
+    settings::set(conn, SETTLED, &time.format(SETTLED_FORMAT).to_string())
 }
 
 #[cfg(test)]
@@ -264,14 +285,15 @@ mod tests {
         let mut conn = db();
         let none = options(&conn).unwrap();
         assert_eq!(
-            (none.main, none.week_start, none.sets.as_ref()),
-            (None, None, None)
+            (none.main, none.week_start, none.sets.as_ref(), none.remind),
+            (None, None, None, true)
         );
         let chosen = Options {
             main: Some(Calendar::Hijri),
             week_start: Some(6),
             sets: Some(vec![Set::Islamic, Set::Turkey]),
             hijri_shift: -1,
+            remind: false,
         };
         set_options(&mut conn, &chosen).unwrap();
         assert_eq!(options(&conn).unwrap(), chosen);
@@ -281,5 +303,14 @@ mod tests {
         };
         set_options(&mut conn, &empty).unwrap();
         assert_eq!(options(&conn).unwrap().sets, Some(Vec::new()));
+    }
+
+    #[test]
+    fn the_last_look_is_kept_to_the_second() {
+        let conn = db();
+        assert_eq!(settled(&conn).unwrap(), None);
+        let time = "2027-01-02T09:00:07".parse().unwrap();
+        set_settled(&conn, time).unwrap();
+        assert_eq!(settled(&conn).unwrap(), Some(time));
     }
 }

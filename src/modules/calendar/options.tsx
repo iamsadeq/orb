@@ -12,7 +12,7 @@ export function useOptions() {
   const change = (part: Partial<CalendarOptions>) => {
     if (data) void run("calendar_set_options", { options: { ...data, ...part } });
   };
-  return { change, error };
+  return { options: data, change, error };
 }
 
 /** Every set of special days can be switched on and off. */

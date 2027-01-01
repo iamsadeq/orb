@@ -14,6 +14,8 @@ export type CalendarOptions = {
   sets: DaySet[] | null;
   /** In some countries the new moon is seen a day earlier or later. */
   hijriShift: number;
+  /** Whether Windows says when the time of a plan has come. */
+  remind: boolean;
 };
 type Chosen = { main: Calendar; weekStart: number; sets: DaySet[]; hijriShift: number };
 

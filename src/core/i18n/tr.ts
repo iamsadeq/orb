@@ -341,7 +341,7 @@ export const tr: Texts = {
     look: "Görünüm",
     lookHint: "Açık, koyu ya da Windows nasılsa öyle.",
     sounds: "Sesler",
-    soundsHint: "Bir şey eklediğinizde, bitirdiğinizde ve odak süresi dolduğunda.",
+    soundsHint: "Bir şey eklediğinizde, bitirdiğinizde, odak süresi dolduğunda ve plan hatırlatmasında.",
     limit: "Günlük sinyal sayısı",
     limitHint: "Üç tanesi odaklanmanızı sağlar. Gerekirse daha fazlasına izin verin.",
     dayStart: "Yeni günün başladığı saat",
@@ -351,6 +351,11 @@ export const tr: Texts = {
       "Gün henüz bitmediyse Windows kapanmadan önce sorar. İsterseniz yine de kapatabilirsiniz.",
     from: "Saat",
     remindFrom: "Hatırlatmanın başladığı saat",
+    plans: "Plan hatırlatması",
+    plansHint:
+      "Bir planın saati gelince Windows bildirim gösterir. Siz kapatana kadar ekranda kalır.",
+    plansBlocked:
+      "Windows şu anda Orb'un bildirimlerini göstermiyor. Windows ayarlarında Sistem > Bildirimler bölümünden izin verin.",
     mainCalendar: "Ana takvim",
     mainCalendarHint: "Orb'daki bütün aylar ve tarihler buna göre yazılır.",
     weekStart: "Haftanın ilk günü",
@@ -432,7 +437,7 @@ export const tr: Texts = {
       calendar: {
         title: "Takvim ve özel günler",
         text: [
-          "Bir güne tıklayın ve planınızı yazın. Saati olabilir; her hafta, ay ya da yıl tekrarlanabilir. Bugünün planları Bugün sayfasında ve widget'ta da görünür.",
+          "Bir güne tıklayın ve planınızı yazın. Her hafta, ay ya da yıl tekrarlanabilir. Saat verirseniz, o saat gelince Windows size hatırlatır. Bugünün planları Bugün sayfasında ve widget'ta da görünür.",
           "Hangi özel günleri görmek istediğinizi seçin: dünya, dini, Türkiye ya da Fars kültürü. Takvimin kendisi miladi, hicri şemsi ya da hicri olabilir.",
         ],
       },

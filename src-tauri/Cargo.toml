@@ -1,6 +1,6 @@
 [package]
 name = "orb"
-version = "0.3.0"
+version = "0.3.1"
 edition = "2024"
 publish = false
 
@@ -19,6 +19,9 @@ rusqlite = { version = "0.44", features = ["bundled", "backup"] }
 # Both in the same version as Tauri, so handles can be shared.
 webview2-com = "0.39"
 windows = { version = "0.62", features = [
+  "Data_Xml_Dom",
+  "Foundation",
+  "UI_Notifications",
   "Win32_Foundation",
   "Win32_Globalization",
   "Win32_Graphics_Dwm",

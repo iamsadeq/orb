@@ -333,7 +333,7 @@ export const en = {
     look: "Look",
     lookHint: "Light, dark, or whatever Windows uses.",
     sounds: "Sounds",
-    soundsHint: "When you add or finish something, and when the focus time is over.",
+    soundsHint: "When you add or finish something, when the focus time is over, and with a plan reminder.",
     limit: "Signals a day",
     limitHint: "Three keep you focused. Allow more if your days need it.",
     dayStart: "New day starts at",
@@ -343,6 +343,11 @@ export const en = {
       "If the day is not ended yet, Windows asks before it shuts down. You can always shut down anyway.",
     from: "From",
     remindFrom: "Remind from",
+    plans: "Plan reminders",
+    plansHint:
+      "When the time of a plan comes, Windows shows a message that stays until you close it.",
+    plansBlocked:
+      "Windows is not showing messages from Orb. Allow them in the Windows settings, under System > Notifications.",
     mainCalendar: "Main calendar",
     mainCalendarHint: "Months and dates in all of Orb follow it.",
     weekStart: "Week starts on",
@@ -425,7 +430,7 @@ export const en = {
       calendar: {
         title: "Calendar and special days",
         text: [
-          "Click a day and write what you plan. It can have a time and come back every week, month or year. Today's plans also stand on the Today page and on the widget.",
+          "Click a day and write what you plan. It can come back every week, month or year. If you give it a time, Windows reminds you when it comes. Today's plans also stand on the Today page and on the widget.",
           "Choose which special days you want to see: of the world, Islamic, of Türkiye or Persian. The calendar itself can be Gregorian, Persian or Hijri.",
         ],
       },

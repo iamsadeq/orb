@@ -44,7 +44,7 @@ pub fn profile(app: AppHandle, db: State<'_, Db>) -> Result<Profile, String> {
     })
 }
 
-fn has_sounds(conn: &Connection) -> rusqlite::Result<bool> {
+pub fn has_sounds(conn: &Connection) -> rusqlite::Result<bool> {
     Ok(settings::get(conn, SOUNDS)?.as_deref() != Some("off"))
 }
 

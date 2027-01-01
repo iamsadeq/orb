@@ -27,6 +27,8 @@ pub struct Texts {
     /// Windows shows it while it waits with shutting down.
     pub day_is_open: &'static str,
     pub cannot_start: &'static str,
+    /// Closes a message of Windows.
+    pub got_it: &'static str,
 }
 
 impl Language {
@@ -48,6 +50,7 @@ impl Language {
                 quit: "Quit",
                 day_is_open: "Your day is still open in Orb. Cancel to end it first.",
                 cannot_start: "Orb could not start.",
+                got_it: "Got it",
             },
             Self::Tr => Texts {
                 open: "Orb'u aç",
@@ -56,6 +59,7 @@ impl Language {
                 quit: "Çıkış",
                 day_is_open: "Orb'da gününüz hâlâ açık. Önce günü bitirmek için iptal edin.",
                 cannot_start: "Orb başlatılamadı.",
+                got_it: "Tamam",
             },
             Self::Ar => Texts {
                 open: "فتح Orb",
@@ -64,6 +68,7 @@ impl Language {
                 quit: "خروج",
                 day_is_open: "يومك ما زال مفتوحًا في Orb. اختر الإلغاء لتنهيه أولًا.",
                 cannot_start: "تعذّر تشغيل Orb.",
+                got_it: "حسنًا",
             },
             Self::Fa => Texts {
                 open: "باز کردن Orb",
@@ -72,8 +77,22 @@ impl Language {
                 quit: "خروج",
                 day_is_open: "روز شما هنوز در Orb باز است. برای پایان دادن به آن، لغو را بزنید.",
                 cannot_start: "Orb اجرا نشد.",
+                got_it: "باشه",
             },
         }
+    }
+
+    /// Minutes after midnight become "14:05". Persian has its own digits.
+    pub fn clock(self, minutes: i64) -> String {
+        let clock = format!("{:02}:{:02}", minutes / 60, minutes % 60);
+        if self != Self::Fa {
+            return clock;
+        }
+        let digits = clock.chars().map(|letter| match letter.to_digit(10) {
+            Some(digit) => char::from_u32('۰' as u32 + digit).unwrap_or(letter),
+            None => letter,
+        });
+        digits.collect()
     }
 }
 
@@ -106,9 +125,13 @@ fn of_id(id: u16) -> Language {
     }
 }
 
-pub fn texts(app: &AppHandle) -> Texts {
+pub fn of(app: &AppHandle) -> Language {
     let language = app.state::<Db>().with(|conn| current(conn));
-    language.unwrap_or_else(|_| of_windows()).texts()
+    language.unwrap_or_else(|_| of_windows())
+}
+
+pub fn texts(app: &AppHandle) -> Texts {
+    of(app).texts()
 }
 
 #[cfg(test)]
@@ -129,6 +152,12 @@ mod tests {
         ] {
             assert_eq!(of_id(id), language, "{id:#x}");
         }
+    }
+
+    #[test]
+    fn a_time_has_the_digits_of_the_language() {
+        assert_eq!(Language::Tr.clock(9 * 60 + 5), "09:05");
+        assert_eq!(Language::Fa.clock(14 * 60 + 30), "۱۴:۳۰");
     }
 
     #[test]

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { Icon } from "../../core/Icon";
 import { TitleBar } from "../../core/TitleBar";
 import { Tooltip } from "../../core/Tooltip";
@@ -31,6 +33,8 @@ export function Dashboard() {
   const [page, setPage] = useState<Page>("today");
   /** The day the history or the calendar was opened for from another page. */
   const [day, setDay] = useState<string | null>(null);
+  /** How many reminders were clicked. Each opens the calendar anew. */
+  const [reminders, setReminders] = useState(0);
   const [adding, setAdding] = useState(false);
   const { data: state, error: readError } = useBackend<DayState>("signals_today");
   const { run, error: actionError } = useAction();
@@ -41,6 +45,17 @@ export function Dashboard() {
     setDay(day);
     setPage(id);
   };
+  useEffect(() => {
+    const show = async () => {
+      const wanted = await invoke<string | null>("dashboard_wanted_day");
+      if (!wanted) return;
+      go("calendar", wanted);
+      setReminders((count) => count + 1);
+    };
+    const unlisten = listen("day-wanted", () => void show());
+    void unlisten.then(show);
+    return () => void unlisten.then((stop) => stop());
+  }, []);
   const isDark = useIsDark();
   const setTheme = (theme: "light" | "dark") => void run("profile_set_theme", { theme });
   const add = useCallback(() => setAdding(true), []);
@@ -121,7 +136,9 @@ export function Dashboard() {
               onDay={(day) => go("calendar", day)}
             />
           )}
-          {state && page === "calendar" && <CalendarPage today={state.day} start={day} />}
+          {state && page === "calendar" && (
+            <CalendarPage key={reminders} today={state.day} start={day} />
+          )}
           {state && page === "history" && <History today={state.day} start={day} />}
           {page === "tasks" && <TasksPage onAdd={add} />}
           {page === "habits" && <HabitsPage />}

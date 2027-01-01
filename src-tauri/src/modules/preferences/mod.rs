@@ -10,7 +10,7 @@ use crate::{
     core::{
         autostart, clock,
         db::{Backup, Db},
-        events, native, settings, theme, tray,
+        events, native, notify, settings, theme, tray,
     },
     modules::{
         day_end::guard,
@@ -33,6 +33,8 @@ pub struct Preferences {
     autostart: bool,
     /// The test version never starts with Windows.
     can_autostart: bool,
+    /// Windows may be set to keep the messages of Orb to itself.
+    messages_blocked: bool,
     version: String,
     data_dir: String,
     backups: Vec<Backup>,
@@ -54,6 +56,7 @@ pub fn preferences(app: AppHandle, db: State<'_, Db>) -> Result<Preferences, Str
         remind_from,
         autostart: env::current_exe().is_ok_and(|exe| autostart::is_enabled(&exe)),
         can_autostart: !cfg!(debug_assertions),
+        messages_blocked: notify::is_blocked(&app),
         version: app.package_info().version.to_string(),
         data_dir: db.dir().display().to_string(),
         backups: db.backups()?,

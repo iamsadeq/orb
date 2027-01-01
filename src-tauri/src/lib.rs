@@ -11,8 +11,8 @@ use crate::{
         theme, ticker, tray,
     },
     modules::{
-        calendar, dashboard, day_end, focus, focus::Focus, habits, insights, preferences, profile,
-        signals, tasks, usage, usage::Usage, widget, widget::Widget,
+        calendar, calendar::Reminders, dashboard, day_end, focus, focus::Focus, habits, insights,
+        preferences, profile, signals, tasks, usage, usage::Usage, widget, widget::Widget,
     },
 };
 
@@ -54,6 +54,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn Error>> {
     app.manage(db);
     app.manage(Usage::default());
     app.manage(Focus::default());
+    app.manage(Reminders::default());
     widget::create(app);
     tray::create(app)?;
     ticker::start(app.clone());
@@ -92,6 +93,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             log_page_error,
             dashboard::dashboard_open,
+            dashboard::dashboard_wanted_day,
             signals::signals_today,
             signals::signals_day,
             signals::signals_two_weeks,
@@ -131,6 +133,7 @@ pub fn run() {
             calendar::calendar_plans,
             calendar::calendar_save,
             calendar::calendar_set_deleted,
+            calendar::calendar_expect,
             calendar::calendar_options,
             calendar::calendar_set_options,
             focus::focus_session,

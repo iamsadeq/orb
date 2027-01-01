@@ -7,7 +7,7 @@ use std::{thread, time::Duration};
 use tauri::{AppHandle, Manager};
 
 use super::{clock, db::Db, events, log, native};
-use crate::modules::{signals, widget};
+use crate::modules::{calendar, signals, widget};
 
 pub fn start(app: AppHandle) {
     thread::spawn(move || {
@@ -33,6 +33,7 @@ pub fn start(app: AppHandle) {
                 signals::prompt_if_due(&app);
             }
             widget::tick(&app);
+            calendar::tick(&app);
             thread::sleep(Duration::from_secs(1));
         }
     });
