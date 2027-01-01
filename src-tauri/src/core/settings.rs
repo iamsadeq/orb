@@ -3,6 +3,8 @@ use rusqlite::{Connection, OptionalExtension, params};
 use super::migrations::{Migration, ModuleMigrations};
 
 pub const AUTOSTART: &str = "autostart";
+/// Minutes after midnight.
+pub const DAY_START: &str = "day_start";
 
 pub const MIGRATIONS: ModuleMigrations = ModuleMigrations {
     module: "settings",
@@ -24,8 +26,6 @@ pub fn get(conn: &Connection, key: &str) -> rusqlite::Result<Option<String>> {
     .optional()
 }
 
-// The first screen that changes a setting arrives with stage 2.
-#[cfg_attr(not(test), allow(dead_code))]
 pub fn set(conn: &Connection, key: &str, value: &str) -> rusqlite::Result<()> {
     conn.execute(
         "INSERT INTO settings (key, value) VALUES (?1, ?2)

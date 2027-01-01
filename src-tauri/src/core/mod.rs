@@ -1,7 +1,12 @@
 pub mod autostart;
+pub mod backup;
+pub mod clock;
 pub mod db;
 pub mod dialog;
+pub mod events;
 pub mod migrations;
+pub mod native;
 pub mod settings;
+pub mod ticker;
 pub mod tray;
 pub mod window;

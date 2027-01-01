@@ -148,6 +148,25 @@ Bitti sayılması için:
 - Yedekten geri dönme denendi.
 - Boşta dururken işlemci kullanımı yüzde 1'in altında. Bellek kullanımı ölçülüp bana yazıldı.
 
+### Onaylanan kararlar
+
+Bunlar yukarıdaki bölümlerle çelişirse bunlar geçerlidir.
+
+- **Sabah sorusu:** üç olaya ek olarak, açık kalan bilgisayarda yeni gündeki ilk klavye ya da fare hareketi de sayılır. Tam ekran bir uygulama öndeyken soru bekler.
+- **"Dün":** bilgisayarın kullanıldığı, açık sinyali kalan son gündür. Arada boş günler olabilir.
+- **Sinyaller:** en az 1, en fazla 3 girilir. Girilen sinyal widget'tan düzenlenebilir. Sinyal yoksa widget'ta giriş satırı görünür.
+- **Şerit:** sağ kenarda yukarı aşağı kayar, diğer ekranın sağ kenarına da geçer.
+- **Üstte ve Şerit:** altındaki pencere tam ekransa gizlenir.
+- **Biten iş:** gün sonuna kadar üstü çizili kalır, ertesi gün listeden çıkar. Bitmeyen iş "Bugün"de kalır.
+- **Dashboard:** Aşama 5'te widget başlığına tıklayınca açılır.
+- **Yedek:** Aşama 2'de gelir. Her günün ilk kullanımında alınır, migration'dan önce yazılır, son 14'ü tutulur.
+- **Alışkanlık ekleme (Aşama 3):** gün sonu ekranında da yapılır.
+- **Gün sonu (Aşama 3):** açık sinyaller "Yarına", bitenler "Yapıldı" seçili gelir.
+- **Kapatmayı yakalama (Aşama 3):** sadece o gün sinyal girildiyse ve saat 17:00'den sonraysa. Saat ayarlanabilir.
+- **Kaydedilmemiş iş testi (Aşama 3):** Not Defteri yazıyı kendisi geri getirdiği için Paint ile yapılır.
+- **Win+D:** bu bilgisayarda denendi. Sahibi masaüstü penceresi (`Progman`) olan widget Win+D sonrası görünür, sahipsiz olan görünmez.
+- **İnternet:** WebView2 159 açılışta Windows hesabının adını ve resmini `substrate.office.com` adresinden çekiyordu. `msOneAuthWAM` ve `msForceOneAuthWAM` birlikte kapatılınca durdu. WebView2 kendini güncellediği için ölçüm Aşama 6'da tekrarlanır.
+
 ## 7. Şimdilik yok
 
 Site bazında süre, telefonla eşitleme, bulut, yapay zeka, uygulama engelleme. Ben istemeden ekleme.

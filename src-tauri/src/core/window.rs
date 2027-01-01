@@ -1,45 +1,50 @@
-use tauri::{
-    AppHandle, Manager, Theme, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent, Wry,
-    window::Color,
-};
+use std::thread;
 
-pub const MAIN: &str = "main";
+use tauri::{AppHandle, Manager, Theme, Url, WebviewUrl, WebviewWindowBuilder, Wry, window::Color};
 
-/// The first switch is the default of Tauri's webview layer and has to be
-/// repeated here. The others stop WebView2's own background requests.
-const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
+const STATUS: &str = "main";
+
+/// The first three features are the defaults of Tauri's webview layer and have
+/// to be repeated here. The two OneAuth ones stop WebView2 from fetching the
+/// Windows account's name and picture; it only stops with both of them off.
+/// The remaining switches stop its other background requests.
+const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,\
+     msOneAuthWAM,msForceOneAuthWAM \
      --disable-background-networking --disable-component-update \
-     --disable-domain-reliability --no-pings";
+     --disable-domain-reliability --disable-variations-seed-fetch --no-pings";
 
-pub fn create_main(app: &AppHandle<Wry>, visible: bool) -> tauri::Result<()> {
-    let window = WebviewWindowBuilder::new(app, MAIN, WebviewUrl::default())
-        .title("Orb")
+/// What all windows share. The page decides what to show from the label.
+/// Windows must be built off the main thread, or WebView2 can lock up.
+pub fn builder<'a>(app: &'a AppHandle, label: &str) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
+    WebviewWindowBuilder::new(app, label, WebviewUrl::default())
+        .title(app.package_info().name.as_str())
         .theme(Some(Theme::Dark))
         .background_color(Color(0, 0, 0, 255))
-        .inner_size(640.0, 420.0)
-        .center()
-        .visible(visible)
         .additional_browser_args(BROWSER_ARGS)
         .on_navigation(is_local)
-        .build()?;
-
-    // Closing hides the window; the app keeps running in the tray.
-    let handle = window.clone();
-    window.on_window_event(move |event| {
-        if let WindowEvent::CloseRequested { api, .. } = event {
-            api.prevent_close();
-            let _ = handle.hide();
-        }
-    });
-    Ok(())
 }
 
-pub fn show_main(app: &AppHandle<Wry>) {
-    if let Some(window) = app.get_webview_window(MAIN) {
-        let _ = window.unminimize();
-        let _ = window.show();
-        let _ = window.set_focus();
+pub fn focus(app: &AppHandle, label: &str) -> bool {
+    let Some(window) = app.get_webview_window(label) else {
+        return false;
+    };
+    let _ = window.unminimize();
+    let _ = window.show();
+    let _ = window.set_focus();
+    true
+}
+
+pub fn show_status(app: &AppHandle) {
+    if focus(app, STATUS) {
+        return;
     }
+    let app = app.clone();
+    thread::spawn(move || {
+        builder(&app, STATUS)
+            .inner_size(640.0, 420.0)
+            .center()
+            .build()
+    });
 }
 
 /// The window may only show the app's own pages.

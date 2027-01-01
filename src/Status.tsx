@@ -10,7 +10,7 @@ type AppStatus = {
   autostart: boolean;
 };
 
-export function App() {
+export function Status() {
   const [status, setStatus] = useState<AppStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
 

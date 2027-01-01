@@ -1,0 +1,249 @@
+/* The window itself is see-through: only the card or the strip is drawn. */
+body:has(.widget) {
+  overflow: hidden;
+  background: none;
+  user-select: none;
+}
+
+:root:has(.widget) {
+  background: none;
+}
+
+.widget {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: max-content;
+}
+
+.card,
+.strip {
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, #26262b, #0c0c0e) padding-box,
+    linear-gradient(180deg, #5a5a62, #2e2e33) border-box;
+}
+
+.card {
+  width: 340px;
+  padding: 16px 20px 18px;
+  border-radius: 24px;
+}
+
+.card header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.card h1 {
+  margin: 0;
+  padding-bottom: 0.1em;
+  font-size: 26px;
+  line-height: 1.15;
+  cursor: default;
+}
+
+.card .detail {
+  flex: 1;
+  font-size: 14px;
+  color: var(--ink-2);
+  text-align: right;
+  white-space: nowrap;
+  cursor: default;
+}
+
+[data-mode="top"] .detail {
+  text-align: left;
+}
+
+.card .test {
+  padding: 1px 4px;
+  border: 1px solid var(--lavender);
+  border-radius: 6px;
+  font: 500 11px/1.4 var(--font-mono);
+  color: var(--lavender);
+}
+
+.text-button {
+  height: 32px;
+  margin: -4px -10px -4px 0;
+  padding: 0 10px;
+  border-radius: 16px;
+  font-size: 14px;
+  background: none;
+}
+
+.text-button:hover,
+.icon-button:hover,
+.item:hover,
+.set-signals:hover {
+  background: var(--hover);
+}
+
+.card ul {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signals {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 8px;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: 8px -8px 0 0;
+  border-radius: 50%;
+  color: var(--ink-2);
+  background: none;
+}
+
+.icon-button svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.item,
+.set-signals {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  margin-left: -8px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  font-size: 17px;
+  line-height: 1.25;
+  text-align: left;
+  background: none;
+}
+
+.set-signals {
+  width: calc(100% + 16px);
+  margin-top: 8px;
+}
+
+.item .text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.item[aria-pressed="true"] .text {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: 2px solid rgba(245, 245, 247, 0.45);
+  border-radius: 50%;
+}
+
+.set-signals .mark,
+.strip .mark:only-of-type {
+  border-style: dashed;
+}
+
+.mark.done {
+  border-color: var(--lavender);
+  background: var(--lavender);
+}
+
+.mark svg {
+  fill: none;
+  stroke: #000;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card .tasks {
+  max-height: 264px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  overflow: hidden auto;
+}
+
+.tasks .item {
+  margin-left: 0;
+  padding-left: 0;
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.tasks .mark {
+  width: 20px;
+  height: 20px;
+  margin: 0 4px;
+  border-radius: 6px;
+}
+
+.tasks .mark svg {
+  width: 12px;
+}
+
+.add {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.add input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 21px;
+  font-size: 15px;
+}
+
+.add button {
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 21px;
+  font-size: 15px;
+}
+
+.strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 52px;
+  padding: 14px 0 12px;
+  border-right: 0;
+  border-radius: 18px 0 0 18px;
+  touch-action: none;
+}
+
+.strip .mark {
+  width: 24px;
+  height: 24px;
+}
+
+.strip .count {
+  font: 500 13px/1.4 var(--font-mono);
+}

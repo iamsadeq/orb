@@ -38,7 +38,8 @@ Hepsi bu klasörde çalışır.
 - Arayüz tip kontrolü: `npm run typecheck`
 - Rust denetimi (`src-tauri` içinde): `cargo clippy --all-targets -- -D warnings`
 - Gerçek sürümü derleme: `npm run build:app`, çıktı `src-tauri/target/release/orb.exe`. Derlemeden önce tepsiden "Quit" de, çalışan dosyanın üstüne yazılamaz.
+- Deneme sürümünü derleme: `npm run build:test`, çıktı `src-tauri/target/orb-test.exe`. Adı "Orb Test", tepsi menüsündeki "Next day (test)" günü bir ileri alır.
 
-Geliştirme sürümü `%APPDATA%\local.sinyal.dev`, gerçek sürüm `%APPDATA%\local.sinyal` klasörünü kullanır. Klasör adları ilk geçici addan kalma, değiştirme: veri orada. Windows ile sadece gerçek sürüm başlar.
+Geliştirme ve deneme sürümü `%APPDATA%\local.sinyal.dev`, gerçek sürüm `%APPDATA%\local.sinyal` klasörünü kullanır. Klasör adları ilk geçici addan kalma, değiştirme: veri orada. Windows ile sadece gerçek sürüm başlar.
 
 Uygulamayı Claude'un kendi kabuğundan değil, Terminal panelinden çalıştır. Claude uygulamasının kabuğu `%APPDATA%` ve kayıt defterinin ayrı bir kopyasını görebilir.

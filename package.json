@@ -9,6 +9,7 @@
     "build:ui": "tsc --noEmit && vite build",
     "dev": "tauri dev",
     "build:app": "tauri build --no-bundle",
+    "build:test": "tauri build --debug --no-bundle && node -e \"fs.copyFileSync('src-tauri/target/debug/orb.exe', 'src-tauri/target/orb-test.exe')\"",
     "test": "cargo test --manifest-path src-tauri/Cargo.toml",
     "tauri": "tauri"
   },
