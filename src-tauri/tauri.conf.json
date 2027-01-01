@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Orb",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "identifier": "local.sinyal",
   "build": {
     "beforeDevCommand": "npm run vite",
@@ -19,9 +19,18 @@
     "active": true,
     "targets": ["nsis"],
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
+    "publisher": "iamsadeq",
+    "copyright": "2027 Sadeq, iamsadeq.dev",
+    "homepage": "https://iamsadeq.dev/orb",
+    "shortDescription": "Your whole day, on your desktop",
     "windows": {
-      "webviewInstallMode": { "type": "skip" },
-      "nsis": { "installMode": "currentUser", "installerHooks": "./installer.nsh" }
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "./installer.nsh",
+        "installerIcon": "icons/icon.ico",
+        "sidebarImage": "installer/side.bmp"
+      }
     }
   }
 }
