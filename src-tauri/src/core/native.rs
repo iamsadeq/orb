@@ -49,6 +49,12 @@ pub fn class_name(hwnd: HWND) -> String {
     String::from_utf16_lossy(&buffer[..length as usize])
 }
 
+/// The Start menu, search and the like: they cover the screen but are mostly
+/// see-through.
+pub fn is_shell_surface(hwnd: HWND) -> bool {
+    class_name(hwnd) == "Windows.UI.Core.CoreWindow"
+}
+
 /// A video, game or slide show that covers its whole screen. A maximized
 /// window does not count, and neither does the desktop.
 pub fn is_fullscreen(hwnd: HWND) -> bool {

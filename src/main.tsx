@@ -5,6 +5,7 @@ import "@fontsource-variable/rethink-sans";
 import "@fontsource-variable/jetbrains-mono";
 import "./styles.css";
 import { Status } from "./Status";
+import { Evening } from "./modules/day-end/Evening";
 import { Morning } from "./modules/signals/Morning";
 import { Widget } from "./modules/widget/Widget";
 
@@ -12,6 +13,7 @@ import { Widget } from "./modules/widget/Widget";
 const SCREENS: Record<string, () => React.ReactNode> = {
   main: Status,
   morning: Morning,
+  evening: Evening,
   widget: Widget,
 };
 const Screen = SCREENS[getCurrentWindow().label] ?? Status;

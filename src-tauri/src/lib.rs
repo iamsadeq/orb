@@ -11,7 +11,7 @@ use crate::{
         autostart, db::Db, dialog, migrations, migrations::ModuleMigrations, settings, ticker,
         tray, window,
     },
-    modules::{signals, tasks, widget, widget::Widget},
+    modules::{day_end, habits, signals, tasks, widget, widget::Widget},
 };
 
 /// Development builds get their own identity: a separate data folder and a
@@ -20,8 +20,12 @@ const DEV_IDENTIFIER: &str = "local.sinyal.dev";
 const DEV_NAME: &str = "Orb Test";
 
 /// Every section of the app adds its migrations here.
-const MODULES: &[ModuleMigrations] =
-    &[settings::MIGRATIONS, signals::MIGRATIONS, tasks::MIGRATIONS];
+const MODULES: &[ModuleMigrations] = &[
+    settings::MIGRATIONS,
+    signals::MIGRATIONS,
+    tasks::MIGRATIONS,
+    habits::MIGRATIONS,
+];
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -67,7 +71,11 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn Error>> {
 pub fn run() {
     let mut context = tauri::generate_context!();
     if cfg!(debug_assertions) {
-        context.config_mut().identifier = DEV_IDENTIFIER.to_owned();
+        // Automated checks use a profile of their own, next to a running copy.
+        context.config_mut().identifier = match env::var("ORB_PROFILE") {
+            Ok(profile) => format!("{DEV_IDENTIFIER}.{profile}"),
+            Err(_) => DEV_IDENTIFIER.to_owned(),
+        };
         context.package_info_mut().name = DEV_NAME.to_owned();
     }
 
@@ -84,6 +92,10 @@ pub fn run() {
             signals::signals_save,
             signals::signals_later,
             signals::signals_open,
+            habits::habits_today,
+            habits::habits_add,
+            day_end::day_end_open,
+            day_end::day_end_save,
             tasks::tasks_today,
             tasks::tasks_add,
             tasks::tasks_set_done,

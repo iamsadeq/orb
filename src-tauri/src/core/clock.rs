@@ -1,7 +1,7 @@
 //! The app's own idea of "today": local time, with the day starting at 04:00
 //! by default. Times are stored in UTC.
 
-use chrono::{DateTime, Duration, Local, NaiveDate, NaiveDateTime, SecondsFormat, Utc};
+use chrono::{DateTime, Duration, Local, NaiveDate, NaiveDateTime, SecondsFormat, Timelike, Utc};
 use rusqlite::Connection;
 
 use super::settings;
@@ -14,6 +14,19 @@ pub fn today(conn: &Connection) -> rusqlite::Result<String> {
     let day_start = number(conn, settings::DAY_START)?.unwrap_or(DEFAULT_DAY_START_MINUTES);
     let day = logical_day(Local::now().naive_local(), day_start);
     Ok((day + Duration::days(dev_offset(conn)?)).to_string())
+}
+
+/// Whether the clock has passed `minutes` after midnight within the app's day:
+/// one in the night still comes after five in the afternoon.
+pub fn is_past(conn: &Connection, minutes: i64) -> rusqlite::Result<bool> {
+    let day_start = number(conn, settings::DAY_START)?.unwrap_or(DEFAULT_DAY_START_MINUTES);
+    let now = i64::from(Local::now().num_seconds_from_midnight() / 60);
+    Ok(is_past_within_day(now, minutes, day_start))
+}
+
+fn is_past_within_day(now: i64, minutes: i64, day_start: i64) -> bool {
+    let into_day = |time: i64| (time - day_start).rem_euclid(24 * 60);
+    into_day(now) >= into_day(minutes)
 }
 
 pub fn utc_text(time: DateTime<Utc>) -> String {
@@ -32,7 +45,7 @@ fn dev_offset(conn: &Connection) -> rusqlite::Result<i64> {
     }
 }
 
-fn number(conn: &Connection, key: &str) -> rusqlite::Result<Option<i64>> {
+pub fn number(conn: &Connection, key: &str) -> rusqlite::Result<Option<i64>> {
     Ok(settings::get(conn, key)?.and_then(|value| value.parse().ok()))
 }
 
@@ -55,5 +68,12 @@ mod tests {
         assert_eq!(day_at("2027-01-02 03:59:59"), "2027-01-01");
         assert_eq!(day_at("2027-01-02 04:00:00"), "2027-01-02");
         assert_eq!(day_at("2027-01-01 02:00:00"), "2026-12-31");
+    }
+
+    #[test]
+    fn the_evening_lasts_until_the_day_ends() {
+        let past_five = |hour: i64| is_past_within_day(hour * 60, 17 * 60, 4 * 60);
+        assert!(!past_five(4) && !past_five(9) && !past_five(16));
+        assert!(past_five(17) && past_five(23) && past_five(0) && past_five(3));
     }
 }

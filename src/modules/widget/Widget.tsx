@@ -103,6 +103,11 @@ export function Widget() {
             </ul>
           )}
           <AddTask onAdd={(text) => run("tasks_add", { text })} />
+          <footer>
+            <button className="text-button" onClick={() => void run("day_end_open")}>
+              {day.closed ? "Day ended" : "End day"}
+            </button>
+          </footer>
         </>
       )}
       {error && <p role="alert">{error}</p>}

@@ -10,7 +10,10 @@ use chrono::Utc;
 use tauri::{AppHandle, Manager, WebviewWindow, WindowEvent};
 
 use super::store;
-use crate::core::{clock, db::Db, native, window};
+use crate::{
+    core::{clock, db::Db, native, window},
+    modules::day_end,
+};
 
 const LABEL: &str = "morning";
 
@@ -24,8 +27,12 @@ pub fn open(app: &AppHandle) {
     }
 }
 
+/// Waits while the screen is locked too: the lock screen counts as full screen.
 pub fn prompt_if_due(app: &AppHandle) {
-    if app.get_webview_window(LABEL).is_some() || native::foreground_is_fullscreen() {
+    if app.get_webview_window(LABEL).is_some()
+        || day_end::is_open(app)
+        || native::foreground_is_fullscreen()
+    {
         return;
     }
     let due = app

@@ -30,7 +30,7 @@ body:has(.widget) {
 
 .card {
   width: 340px;
-  padding: 16px 20px 18px;
+  padding: 16px 20px 14px;
   border-radius: 24px;
 }
 
@@ -225,6 +225,12 @@ body:has(.widget) {
   padding: 0 18px;
   border-radius: 21px;
   font-size: 15px;
+}
+
+.card footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
 }
 
 .strip {

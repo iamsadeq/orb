@@ -26,9 +26,9 @@ use windows::{
                 GetWindow, GetWindowLongPtrW, GetWindowThreadProcessId, HWND_BOTTOM, HWND_TOPMOST,
                 IsIconic, IsWindowVisible, MINMAXINFO, SPI_SETWORKAREA, SW_HIDE, SW_SHOWNA,
                 SWP_NOACTIVATE, SWP_NOZORDER, SWP_SHOWWINDOW, SetWindowLongPtrW, SetWindowPos,
-                ShowWindow, WINDOWPOS, WM_DISPLAYCHANGE, WM_EXITSIZEMOVE, WM_GETMINMAXINFO,
-                WM_NCDESTROY, WM_SETTINGCHANGE, WM_WINDOWPOSCHANGING, WS_EX_APPWINDOW,
-                WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
+                ShowWindow, WINDOWPOS, WM_DISPLAYCHANGE, WM_ENDSESSION, WM_EXITSIZEMOVE,
+                WM_GETMINMAXINFO, WM_NCDESTROY, WM_QUERYENDSESSION, WM_SETTINGCHANGE,
+                WM_WINDOWPOSCHANGING, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
             },
         },
     },
@@ -40,7 +40,10 @@ use super::{
     place::{self, Area},
     save_position,
 };
-use crate::core::{native, window};
+use crate::{
+    core::{native, window},
+    modules::day_end::guard,
+};
 
 const LABEL: &str = "widget";
 const SUBCLASS_ID: usize = 1;
@@ -132,6 +135,12 @@ unsafe extern "system" fn window_proc(
             WM_SETTINGCHANGE if wparam.0 == SPI_SETWORKAREA.0 as usize => {
                 SCREENS_CHANGED.store(true, SeqCst);
             }
+            WM_QUERYENDSESSION => {
+                if guard::query(hwnd, &*(data as *const AppHandle), lparam) {
+                    return LRESULT(0);
+                }
+            }
+            WM_ENDSESSION => guard::ended(hwnd, &*(data as *const AppHandle), wparam),
             WM_GETMINMAXINFO => {
                 // Windows would not let the strip be this narrow otherwise.
                 let result = DefSubclassProc(hwnd, message, wparam, lparam);
@@ -334,6 +343,7 @@ fn is_real_window(hwnd: HWND) -> bool {
             && !IsIconic(hwnd).as_bool()
             && cloaked == 0
             && !click_through
+            && !native::is_shell_surface(hwnd)
     }
 }
 

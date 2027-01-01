@@ -1,6 +1,7 @@
 use std::thread;
 
 use tauri::{AppHandle, Manager, Theme, Url, WebviewUrl, WebviewWindowBuilder, Wry, window::Color};
+use windows::Win32::Foundation::HWND;
 
 const STATUS: &str = "main";
 
@@ -32,6 +33,20 @@ pub fn focus(app: &AppHandle, label: &str) -> bool {
     let _ = window.show();
     let _ = window.set_focus();
     true
+}
+
+/// Runs `work` with one of the app's windows, on the thread that owns them.
+pub fn on_any_window(app: &AppHandle, work: impl FnOnce(HWND) + Send + 'static) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        let hwnd = handle
+            .webview_windows()
+            .values()
+            .find_map(|window| window.hwnd().ok());
+        if let Some(hwnd) = hwnd {
+            work(hwnd);
+        }
+    });
 }
 
 pub fn show_status(app: &AppHandle) {

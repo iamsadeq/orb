@@ -1,0 +1,53 @@
+import { useState, type FormEvent } from "react";
+import { useAction } from "../../core/backend";
+import "./habits.css";
+
+export type Habit = { id: number; name: string; done: boolean };
+
+type HabitsProps = {
+  habits: Habit[];
+  marks: Record<number, boolean>;
+  onToggle: (id: number) => void;
+};
+
+/** Marks are kept by the screen around it; new habits are saved at once. */
+export function Habits({ habits, marks, onToggle }: HabitsProps) {
+  const [name, setName] = useState("");
+  const { run, error } = useAction();
+
+  const add = async (event: FormEvent) => {
+    event.preventDefault();
+    if (name.trim() && (await run("habits_add", { name }))) setName("");
+  };
+
+  return (
+    <section>
+      <h2>Habits</h2>
+      {habits.length === 0 && <p className="hint">Add the habits you want to keep track of.</p>}
+      <div className="habits">
+        {habits.map(({ id, name }) => (
+          <button
+            key={id}
+            type="button"
+            className="habit"
+            aria-pressed={marks[id] ?? false}
+            onClick={() => onToggle(id)}
+          >
+            {name}
+          </button>
+        ))}
+        <form onSubmit={(event) => void add(event)}>
+          <input
+            value={name}
+            maxLength={40}
+            aria-label="New habit"
+            placeholder="New habit"
+            onChange={(event) => setName(event.target.value)}
+          />
+          <button className="secondary">Add habit</button>
+        </form>
+      </div>
+      {error && <p role="alert">{error}</p>}
+    </section>
+  );
+}

@@ -1,0 +1,42 @@
+.evening {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.evening h2 {
+  margin-bottom: 4px;
+}
+
+.evening .hint {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+}
+
+/* A legend cannot sit in a row, so the row is made with a float. */
+.evening fieldset {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.evening legend {
+  float: left;
+  box-sizing: border-box;
+  width: calc(100% - 300px);
+  padding: 9px 16px 9px 0;
+  line-height: 26px;
+}
+
+.evening .choices {
+  float: right;
+  width: 300px;
+}
+
+.evening .buttons {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 0;
+}
+
+.evening .buttons button {
+  padding: 0 8px;
+}

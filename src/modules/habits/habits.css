@@ -1,0 +1,43 @@
+.habits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.habit,
+.habits input,
+.habits .secondary {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+}
+
+.habit {
+  max-width: 100%;
+  border: 1px solid var(--line-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: none;
+}
+
+.habit:hover {
+  background: var(--hover);
+}
+
+.habit[aria-pressed="true"] {
+  border-color: var(--lavender);
+  color: #000;
+  background: var(--lavender);
+}
+
+.habits form {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+
+.habits input {
+  width: 150px;
+}

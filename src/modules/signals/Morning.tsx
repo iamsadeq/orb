@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import logo from "../../logo.svg";
 import { dayName, useAction, useBackend } from "../../core/backend";
+import { Choices, DayScreen } from "../../core/DayScreen";
 import type { DayState, Signal } from "./types";
 import "./morning.css";
 
@@ -18,20 +18,13 @@ export function Morning() {
   const { data: state, error } = useBackend<DayState>("signals_today");
   if (!state) return error ? <p role="alert">{error}</p> : null;
   return (
-    <div className="morning">
-      <aside>
-        <img src={logo} alt="" width="72" height="72" />
-        <h1>{state.entered ? "Today" : greeting()}</h1>
-        <p>{dayName(state.day)}</p>
-      </aside>
-      <main>
-        {state.review ? (
-          <Review key={state.review.day} day={state.review.day} signals={state.review.signals} />
-        ) : (
-          <Entry state={state} />
-        )}
-      </main>
-    </div>
+    <DayScreen title={state.entered ? "Today" : greeting()} day={state.day}>
+      {state.review ? (
+        <Review key={state.review.day} day={state.review.day} signals={state.review.signals} />
+      ) : (
+        <Entry state={state} />
+      )}
+    </DayScreen>
   );
 }
 
@@ -59,19 +52,12 @@ function Review({ day, signals }: { day: string; signals: Signal[] }) {
       {signals.map((signal) => (
         <fieldset key={signal.id}>
           <legend>{signal.text}</legend>
-          <div className="choices">
-            {DECISIONS.map(({ value, label }) => (
-              <label key={value}>
-                <input
-                  type="radio"
-                  name={`signal-${signal.id}`}
-                  checked={decisions[signal.id] === value}
-                  onChange={() => setDecisions((all) => ({ ...all, [signal.id]: value }))}
-                />
-                <span>{label}</span>
-              </label>
-            ))}
-          </div>
+          <Choices
+            name={`signal-${signal.id}`}
+            options={DECISIONS}
+            value={decisions[signal.id]}
+            onChange={(value) => setDecisions((all) => ({ ...all, [signal.id]: value }))}
+          />
         </fieldset>
       ))}
       <Buttons error={error} dismiss="Later">

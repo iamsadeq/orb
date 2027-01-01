@@ -1,0 +1,105 @@
+.day-screen {
+  display: grid;
+  grid-template-columns: minmax(260px, 37%) 1fr;
+  height: 100vh;
+}
+
+.day-screen aside {
+  display: flex;
+  flex-direction: column;
+  padding: 48px;
+  border-right: 1px solid var(--line);
+  background: radial-gradient(420px 420px at 20% 100%, rgba(196, 192, 220, 0.16), transparent);
+}
+
+.day-screen h1 {
+  margin: auto 0 0;
+  padding-bottom: 0.1em;
+  font-size: 48px;
+  line-height: 1.05;
+}
+
+.day-screen aside p {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+}
+
+.day-screen main {
+  overflow: auto;
+  padding: 48px;
+}
+
+.day-screen main > form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.day-screen h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.day-screen fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.day-screen legend {
+  padding: 0 0 10px;
+  font-size: 17px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.choices input {
+  position: absolute;
+  opacity: 0;
+}
+
+.choices span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  cursor: pointer;
+}
+
+.choices span:hover {
+  background: var(--hover);
+}
+
+.choices input:checked + span {
+  border-color: var(--lavender);
+  color: #000;
+  background: var(--lavender);
+}
+
+.choices input:focus-visible + span {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.buttons button {
+  height: 52px;
+  border-radius: 26px;
+}

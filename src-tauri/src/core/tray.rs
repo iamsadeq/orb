@@ -6,6 +6,7 @@ use tauri::{
 
 use super::{clock, db::Db, window};
 use crate::modules::{
+    day_end::{self, guard},
     signals,
     widget::{self, Mode},
 };
@@ -32,10 +33,19 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
 
     let open = MenuItem::with_id(app, "open", "Open Orb", true, None::<&str>)?;
     let edit = MenuItem::with_id(app, "signals", "Today's signals", true, None::<&str>)?;
+    let end = MenuItem::with_id(app, "end-day", "End day", true, None::<&str>)?;
+    let remind = CheckMenuItem::with_id(
+        app,
+        "remind",
+        "Remind before shutdown",
+        true,
+        guard::is_enabled(app),
+        None::<&str>,
+    )?;
     let widget_menu = Submenu::with_items(app, "Widget", true, &mode_refs)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&open, &edit, &widget_menu])?;
+    let menu = Menu::with_items(app, &[&open, &edit, &end, &widget_menu, &remind])?;
     if cfg!(debug_assertions) {
         menu.append(&MenuItem::with_id(
             app,
@@ -54,6 +64,9 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         .on_menu_event(move |app, event| match event.id().as_ref() {
             "open" => window::show_status(app),
             "signals" => signals::open(app),
+            "end-day" => day_end::open(app),
+            // The click has already switched the check mark.
+            "remind" => guard::set_enabled(app, remind.is_checked().unwrap_or(true)),
             // The ticker notices the new day within a second.
             "next-day" => {
                 let _ = app.state::<Db>().with(|conn| clock::dev_next_day(conn));

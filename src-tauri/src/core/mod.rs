@@ -6,6 +6,7 @@ pub mod dialog;
 pub mod events;
 pub mod migrations;
 pub mod native;
+pub mod power;
 pub mod settings;
 pub mod ticker;
 pub mod tray;

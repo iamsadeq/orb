@@ -56,6 +56,7 @@ pub struct Review {
 pub struct DayState {
     pub day: String,
     pub entered: bool,
+    pub closed: bool,
     pub signals: Vec<Signal>,
     /// Signals moved here from an earlier day, offered as a starting point.
     pub carried: Vec<Signal>,
@@ -85,6 +86,21 @@ pub struct Reviewed {
     pub decision: Decision,
 }
 
+#[derive(Deserialize, Debug, Clone, Copy)]
+#[serde(rename_all = "lowercase")]
+pub enum Outcome {
+    Done,
+    Tomorrow,
+    Delete,
+}
+
+/// What became of a signal when its day was ended.
+#[derive(Deserialize, Debug, Clone, Copy)]
+pub struct Closing {
+    pub id: i64,
+    pub outcome: Outcome,
+}
+
 fn read_signal(row: &Row<'_>) -> rusqlite::Result<Signal> {
     Ok(Signal {
         id: row.get(0)?,
@@ -96,19 +112,25 @@ fn read_signal(row: &Row<'_>) -> rusqlite::Result<Signal> {
 pub fn load(conn: &Connection, day: &str) -> rusqlite::Result<DayState> {
     Ok(DayState {
         day: day.to_owned(),
-        entered: is_entered(conn, day)?,
+        entered: day_has(conn, day, "signals_entered_at")?,
+        closed: day_has(conn, day, "closed_at")?,
         signals: signals_of(conn, day)?,
         carried: carried_to(conn, day)?,
         review: review_before(conn, day)?,
     })
 }
 
-fn is_entered(conn: &Connection, day: &str) -> rusqlite::Result<bool> {
+fn day_has(conn: &Connection, day: &str, column: &'static str) -> rusqlite::Result<bool> {
     conn.query_row(
-        "SELECT EXISTS (SELECT 1 FROM days WHERE day = ?1 AND signals_entered_at IS NOT NULL)",
+        &format!("SELECT EXISTS (SELECT 1 FROM days WHERE day = ?1 AND {column} IS NOT NULL)"),
         [day],
         |row| row.get(0),
     )
+}
+
+/// Signals were entered, but the day has not been ended yet.
+pub fn is_open(conn: &Connection, day: &str) -> rusqlite::Result<bool> {
+    Ok(day_has(conn, day, "signals_entered_at")? && !day_has(conn, day, "closed_at")?)
 }
 
 fn signals_of(conn: &Connection, day: &str) -> rusqlite::Result<Vec<Signal>> {
@@ -166,6 +188,32 @@ pub fn review(conn: &mut Connection, day: &str, reviewed: &[Reviewed]) -> rusqli
     tx.commit()
 }
 
+/// Ends `day`. Can be repeated to correct it. Part of a larger transaction.
+pub fn close(
+    conn: &Connection,
+    day: &str,
+    closings: &[Closing],
+    today: &str,
+) -> rusqlite::Result<()> {
+    conn.execute(
+        "INSERT INTO days (day, closed_at) VALUES (?1, ?2)
+         ON CONFLICT (day) DO UPDATE SET closed_at = excluded.closed_at",
+        params![day, clock::utc_text(Utc::now())],
+    )?;
+    for closing in closings {
+        let status = match closing.outcome {
+            Outcome::Done => "done",
+            Outcome::Tomorrow => "tomorrow",
+            Outcome::Delete => "deleted",
+        };
+        conn.execute(
+            "UPDATE signals SET status = ?3 WHERE id = ?1 AND day = ?2 AND day <= ?4",
+            params![closing.id, day, status, today],
+        )?;
+    }
+    Ok(())
+}
+
 /// Saves today's signals, both the first time and when they are edited.
 /// The caller makes sure there are 1 to 3 entries with text.
 pub fn enter(conn: &mut Connection, day: &str, entries: &[Entry]) -> rusqlite::Result<()> {
@@ -213,7 +261,7 @@ pub fn enter(conn: &mut Connection, day: &str, entries: &[Entry]) -> rusqlite::R
 pub fn set_done(conn: &Connection, day: &str, id: i64, done: bool) -> rusqlite::Result<()> {
     conn.execute(
         "UPDATE signals SET status = ?3
-         WHERE id = ?1 AND day = ?2 AND status IN ('open', 'done')",
+         WHERE id = ?1 AND day = ?2 AND status <> 'deleted'",
         params![id, day, if done { "done" } else { "open" }],
     )?;
     Ok(())
@@ -230,11 +278,11 @@ pub fn dismiss_prompt(conn: &Connection, day: &str, now: DateTime<Utc>) -> rusql
     Ok(())
 }
 
-/// Ask until the signals are entered, but at most twice a day.
+/// Ask until the signals are entered or the day is ended, at most twice a day.
 pub fn should_prompt(conn: &Connection, day: &str, now: DateTime<Utc>) -> rusqlite::Result<bool> {
     let row: Option<(bool, u32, Option<String>)> = conn
         .query_row(
-            "SELECT signals_entered_at IS NOT NULL, prompt_dismissals, prompt_dismissed_at
+            "SELECT COALESCE(signals_entered_at, closed_at) IS NOT NULL, prompt_dismissals, prompt_dismissed_at
              FROM days WHERE day = ?1",
             [day],
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
@@ -347,6 +395,52 @@ mod tests {
         .unwrap();
         enter(&mut conn, TUE, &[new("fresh")]).unwrap();
         assert!(load(&conn, FRI).unwrap().carried.is_empty());
+    }
+
+    #[test]
+    fn ending_the_day_carries_signals_to_the_next_one() {
+        let mut conn = db();
+        enter(&mut conn, MON, &[new("a"), new("b"), new("c")]).unwrap();
+        assert!(is_open(&conn, MON).unwrap());
+        let ids: Vec<i64> = load(&conn, MON)
+            .unwrap()
+            .signals
+            .iter()
+            .map(|s| s.id)
+            .collect();
+        let outcomes = [Outcome::Done, Outcome::Tomorrow, Outcome::Delete];
+        let closings: Vec<Closing> = ids
+            .iter()
+            .zip(outcomes)
+            .map(|(&id, outcome)| Closing { id, outcome })
+            .collect();
+        close(&conn, MON, &closings, MON).unwrap();
+        assert!(!is_open(&conn, MON).unwrap());
+        assert!(load(&conn, MON).unwrap().closed);
+
+        let tuesday = load(&conn, TUE).unwrap();
+        assert!(tuesday.review.is_none());
+        assert_eq!(texts(&tuesday.carried), ["b"]);
+
+        // Correcting the day afterwards.
+        close(
+            &conn,
+            MON,
+            &[Closing {
+                id: ids[1],
+                outcome: Outcome::Done,
+            }],
+            MON,
+        )
+        .unwrap();
+        assert!(load(&conn, TUE).unwrap().carried.is_empty());
+    }
+
+    #[test]
+    fn a_day_ended_without_signals_is_not_asked_about() {
+        let conn = db();
+        close(&conn, MON, &[], MON).unwrap();
+        assert!(!should_prompt(&conn, MON, Utc::now()).unwrap());
     }
 
     #[test]

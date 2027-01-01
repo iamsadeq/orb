@@ -165,6 +165,7 @@ Bunlar yukarıdaki bölümlerle çelişirse bunlar geçerlidir.
 - **Kapatmayı yakalama (Aşama 3):** sadece o gün sinyal girildiyse ve saat 17:00'den sonraysa. Saat ayarlanabilir.
 - **Kaydedilmemiş iş testi (Aşama 3):** Not Defteri yazıyı kendisi geri getirdiği için Paint ile yapılır.
 - **Win+D:** bu bilgisayarda denendi. Sahibi masaüstü penceresi (`Progman`) olan widget Win+D sonrası görünür, sahipsiz olan görünmez.
+- **Uyku:** bu bilgisayarda sadece Modern Standby var. `SetSuspendState`, `bHibernate` FALSE iken bile hazırda bekletmeye geçti (kayıt: "Resume from Hibernate"). Bu yüzden uyku ekranı kapatarak (`SC_MONITORPOWER`) başlatılır, denemede gerçek uyku görüldü. Bölüm 5 madde 4'ün yerine bu geçerli.
 - **İnternet:** WebView2 159 açılışta Windows hesabının adını ve resmini `substrate.office.com` adresinden çekiyordu. `msOneAuthWAM` ve `msForceOneAuthWAM` birlikte kapatılınca durdu. WebView2 kendini güncellediği için ölçüm Aşama 6'da tekrarlanır.
 
 ## 7. Şimdilik yok
