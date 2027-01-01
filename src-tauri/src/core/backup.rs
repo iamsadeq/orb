@@ -28,12 +28,28 @@ pub fn daily(conn: &Connection, data_dir: &Path, day: &str) -> Result<(), String
     prune(&dir).map_err(|e| e.to_string())
 }
 
-fn prune(dir: &Path) -> io::Result<()> {
+/// The newest first.
+pub fn names(data_dir: &Path) -> io::Result<Vec<String>> {
+    let dir = data_dir.join("backups");
+    if !dir.exists() {
+        return Ok(Vec::new());
+    }
+    let mut names = backups_in(&dir)?;
+    names.reverse();
+    Ok(names)
+}
+
+fn backups_in(dir: &Path) -> io::Result<Vec<String>> {
     let mut names: Vec<String> = fs::read_dir(dir)?
         .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
         .filter(|name| name.starts_with(PREFIX) && name.ends_with(SUFFIX))
         .collect();
     names.sort_unstable();
+    Ok(names)
+}
+
+fn prune(dir: &Path) -> io::Result<()> {
+    let names = backups_in(dir)?;
     for name in names.iter().rev().skip(KEEP) {
         fs::remove_file(dir.join(name))?;
     }

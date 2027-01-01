@@ -167,6 +167,11 @@ Bunlar yukarıdaki bölümlerle çelişirse bunlar geçerlidir.
 - **Win+D:** bu bilgisayarda denendi. Sahibi masaüstü penceresi (`Progman`) olan widget Win+D sonrası görünür, sahipsiz olan görünmez.
 - **Uyku:** bu bilgisayarda sadece Modern Standby var. `SetSuspendState`, `bHibernate` FALSE iken bile hazırda bekletmeye geçti (kayıt: "Resume from Hibernate"). Bu yüzden uyku ekranı kapatarak (`SC_MONITORPOWER`) başlatılır, denemede gerçek uyku görüldü. Bölüm 5 madde 4'ün yerine bu geçerli.
 - **İnternet:** WebView2 159 açılışta Windows hesabının adını ve resmini `substrate.office.com` adresinden çekiyordu. `msOneAuthWAM` ve `msForceOneAuthWAM` birlikte kapatılınca durdu. WebView2 kendini güncellediği için ölçüm Aşama 6'da tekrarlanır.
+- **Ayarlar (Aşama 5):** widget türü ve kapatma hatırlatması tepsi menüsünden Ayarlar'a taşındı. Tepside Open Orb, Today's signals, End day, Quit kaldı.
+- **Ekran süresi (Aşama 4):** ses sadece öndeki uygulamadan gelirse aktif sayılır. Kilit, uyku ve kapalı ekran hiçbir yere yazılmaz. 1 dakikanın altındaki uygulamalar "Other" satırında toplanır.
+- **Alışkanlıklar:** seri (streak) sayacı ve kırmızı uyarı yok, "5 of 7 days" yazar. Kaçan gün sonradan işaretlenebilir.
+- **Yedekten dönme:** dönmeden önce o anki veri de yedeklenir, yani geri alınabilir.
+- **Hata günlüğü:** veri klasöründe `orb.log`, en fazla 1 MB, eskisi `orb.old.log`.
 
 ## 7. Şimdilik yok
 

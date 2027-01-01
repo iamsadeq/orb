@@ -41,8 +41,8 @@ use super::{
     save_position,
 };
 use crate::{
-    core::{native, window},
-    modules::day_end::guard,
+    core::{log, native, window},
+    modules::{day_end::guard, usage},
 };
 
 const LABEL: &str = "widget";
@@ -63,7 +63,9 @@ pub fn create(app: &AppHandle) {
     }
     let app = app.clone();
     thread::spawn(move || {
-        let _ = build(&app);
+        if let Err(error) = build(&app) {
+            log::error("widget", error);
+        }
         CREATING.store(false, SeqCst);
     });
 }
@@ -140,7 +142,13 @@ unsafe extern "system" fn window_proc(
                     return LRESULT(0);
                 }
             }
-            WM_ENDSESSION => guard::ended(hwnd, &*(data as *const AppHandle), wparam),
+            WM_ENDSESSION => {
+                let app = &*(data as *const AppHandle);
+                guard::ended(hwnd, app, wparam);
+                if wparam.0 != 0 {
+                    usage::save(app);
+                }
+            }
             WM_GETMINMAXINFO => {
                 // Windows would not let the strip be this narrow otherwise.
                 let result = DefSubclassProc(hwnd, message, wparam, lparam);

@@ -11,7 +11,7 @@ use tauri::{AppHandle, Manager, WebviewWindow, WindowEvent};
 
 use super::store;
 use crate::{
-    core::{clock, db::Db, native, window},
+    core::{clock, db::Db, log, native, window},
     modules::day_end,
 };
 
@@ -55,7 +55,9 @@ fn create(app: &AppHandle, prompted: bool) {
     PROMPTED.store(prompted, SeqCst);
     let app = app.clone();
     thread::spawn(move || {
-        let _ = build(&app, prompted);
+        if let Err(error) = build(&app, prompted) {
+            log::error("morning window", error);
+        }
         OPENING.store(false, SeqCst);
     });
 }

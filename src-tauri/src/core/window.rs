@@ -1,9 +1,5 @@
-use std::thread;
-
 use tauri::{AppHandle, Manager, Theme, Url, WebviewUrl, WebviewWindowBuilder, Wry, window::Color};
 use windows::Win32::Foundation::HWND;
-
-const STATUS: &str = "main";
 
 /// The first three features are the defaults of Tauri's webview layer and have
 /// to be repeated here. The two OneAuth ones stop WebView2 from fetching the
@@ -46,19 +42,6 @@ pub fn on_any_window(app: &AppHandle, work: impl FnOnce(HWND) + Send + 'static) 
         if let Some(hwnd) = hwnd {
             work(hwnd);
         }
-    });
-}
-
-pub fn show_status(app: &AppHandle) {
-    if focus(app, STATUS) {
-        return;
-    }
-    let app = app.clone();
-    thread::spawn(move || {
-        builder(&app, STATUS)
-            .inner_size(640.0, 420.0)
-            .center()
-            .build()
     });
 }
 

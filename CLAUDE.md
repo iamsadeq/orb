@@ -40,6 +40,6 @@ Hepsi bu klasörde çalışır.
 - Gerçek sürümü derleme: `npm run build:app`, çıktı `src-tauri/target/release/orb.exe`. Derlemeden önce tepsiden "Quit" de, çalışan dosyanın üstüne yazılamaz.
 - Deneme sürümünü derleme: `npm run build:test`, çıktı `src-tauri/target/orb-test.exe`. Adı "Orb Test", tepsi menüsündeki "Next day (test)" günü bir ileri alır.
 
-Geliştirme ve deneme sürümü `%APPDATA%\local.sinyal.dev`, gerçek sürüm `%APPDATA%\local.sinyal` klasörünü kullanır. Klasör adları ilk geçici addan kalma, değiştirme: veri orada. Windows ile sadece gerçek sürüm başlar.
+Geliştirme ve deneme sürümü `%APPDATA%\local.sinyal.dev`, gerçek sürüm `%APPDATA%\local.sinyal` klasörünü kullanır. Klasör adları ilk geçici addan kalma, değiştirme: veri orada. Windows ile sadece gerçek sürüm başlar. Otomatik denemeler `ORB_PROFILE=check` ile kendi klasörünü (`local.sinyal.dev.check`) kullanır.
 
 Uygulamayı Claude'un kendi kabuğundan değil, Terminal panelinden çalıştır. Claude uygulamasının kabuğu `%APPDATA%` ve kayıt defterinin ayrı bir kopyasını görebilir.

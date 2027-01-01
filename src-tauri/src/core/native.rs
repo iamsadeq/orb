@@ -1,18 +1,29 @@
 //! Small questions about other windows and the user's input.
 
-use windows::Win32::{
-    Foundation::{HWND, RECT},
-    Graphics::Gdi::{
-        GetMonitorInfoW, HMONITOR, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow,
-    },
-    UI::{
-        Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO},
-        WindowsAndMessaging::{
-            GWL_STYLE, GetClassNameW, GetForegroundWindow, GetWindowLongPtrW, GetWindowRect,
-            IsZoomed, WS_CAPTION,
+use std::path::Path;
+
+use windows::{
+    Win32::{
+        Foundation::{HWND, RECT},
+        Graphics::Gdi::{
+            GetMonitorInfoW, HMONITOR, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow,
+        },
+        UI::Shell::ShellExecuteW,
+        UI::{
+            Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO},
+            WindowsAndMessaging::{
+                GWL_STYLE, GetClassNameW, GetForegroundWindow, GetWindowLongPtrW, GetWindowRect,
+                IsZoomed, SW_SHOWNORMAL, WS_CAPTION,
+            },
         },
     },
+    core::{HSTRING, w},
 };
+
+pub fn open_folder(folder: &Path) {
+    let folder = HSTRING::from(folder);
+    unsafe { ShellExecuteW(None, w!("explore"), &folder, None, None, SW_SHOWNORMAL) };
+}
 
 /// Changes whenever the keyboard or the mouse is used.
 pub fn last_input() -> u32 {

@@ -6,7 +6,7 @@ use std::{thread, time::Duration};
 
 use tauri::{AppHandle, Manager};
 
-use super::{clock, db::Db, events, native};
+use super::{clock, db::Db, events, log, native};
 use crate::modules::{signals, widget};
 
 pub fn start(app: AppHandle) {
@@ -22,7 +22,9 @@ pub fn start(app: AppHandle) {
             if let Ok(day) = db.with(|conn| clock::today(conn)) {
                 // The backup is made when the day is first used, not at night.
                 if used && last_day.as_ref() != Some(&day) {
-                    let _ = db.backup(&day);
+                    if let Err(error) = db.backup(&day) {
+                        log::error("backup", error);
+                    }
                     events::data_changed(&app);
                     last_day = Some(day);
                 }

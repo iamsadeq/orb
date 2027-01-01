@@ -83,48 +83,39 @@ input::placeholder {
   color: #ffb4a8;
 }
 
-.status {
-  padding: 32px;
+.text-button {
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+  background: none;
 }
 
-.status header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+.text-button:hover {
+  text-decoration-color: currentColor;
 }
 
-.status h1 {
-  margin: 0;
-  font-size: 44px;
-  line-height: 1.15;
-}
-
-.status p {
-  margin: 16px 0 0;
-  color: var(--ink-2);
-}
-
-.status dl {
-  margin: 20px 0 0;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
+.icon-button {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 10px 24px;
-}
-
-.status dt {
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
   color: var(--ink-2);
+  background: none;
 }
 
-.status dd {
-  margin: 0;
-  font-weight: 500;
+.icon-button:hover {
+  color: var(--ink);
+  background: var(--hover);
 }
 
-.status .path {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  line-height: 24px;
-  overflow-wrap: anywhere;
+.icon-button svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

@@ -5,14 +5,14 @@ mod place;
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 pub use host::{create, tick};
 
 use crate::core::{db::Db, settings};
 
-#[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum Mode {
     /// On the desktop, behind every window.
@@ -24,9 +24,9 @@ pub enum Mode {
 }
 
 impl Mode {
-    pub const ALL: [Self; 3] = [Self::Desktop, Self::Top, Self::Strip];
+    const ALL: [Self; 3] = [Self::Desktop, Self::Top, Self::Strip];
 
-    pub fn key(self) -> &'static str {
+    fn key(self) -> &'static str {
         match self {
             Self::Desktop => "desktop",
             Self::Top => "top",
@@ -34,15 +34,7 @@ impl Mode {
         }
     }
 
-    pub fn title(self) -> &'static str {
-        match self {
-            Self::Desktop => "Desktop",
-            Self::Top => "On top",
-            Self::Strip => "Edge strip",
-        }
-    }
-
-    pub fn from_key(key: &str) -> Option<Self> {
+    fn from_key(key: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|mode| mode.key() == key)
     }
 
@@ -69,18 +61,7 @@ pub struct Widget(Mutex<Layout>);
 
 impl Widget {
     pub fn load(db: &Db) -> Result<Self, String> {
-        db.with(|conn| {
-            let mode = settings::get(conn, MODE)?
-                .and_then(|key| Mode::from_key(&key))
-                .unwrap_or(Mode::Desktop);
-            let position = settings::get(conn, &mode.position_key())?;
-            Ok(Self(Mutex::new(Layout {
-                mode,
-                collapsed: settings::get(conn, COLLAPSED)?.as_deref() == Some("on"),
-                position: position.as_deref().and_then(parse_position),
-                size: None,
-            })))
-        })
+        Ok(Self(Mutex::new(Layout::load(db)?)))
     }
 
     fn lock(&self) -> MutexGuard<'_, Layout> {
@@ -89,6 +70,23 @@ impl Widget {
 
     fn layout(&self) -> Layout {
         *self.lock()
+    }
+}
+
+impl Layout {
+    fn load(db: &Db) -> Result<Self, String> {
+        db.with(|conn| {
+            let mode = settings::get(conn, MODE)?
+                .and_then(|key| Mode::from_key(&key))
+                .unwrap_or(Mode::Desktop);
+            let position = settings::get(conn, &mode.position_key())?;
+            Ok(Self {
+                mode,
+                collapsed: settings::get(conn, COLLAPSED)?.as_deref() == Some("on"),
+                position: position.as_deref().and_then(parse_position),
+                size: None,
+            })
+        })
     }
 }
 
@@ -135,6 +133,20 @@ pub fn set_mode(app: &AppHandle, mode: Mode) {
     // The page redraws and reports its new size, which places the window.
     let _ = app.emit("widget-config", config(widget.layout()));
     host::apply(app);
+}
+
+/// Reads the settings again after they were replaced.
+pub fn reload(app: &AppHandle) -> Result<(), String> {
+    let fresh = Layout::load(&app.state::<Db>())?;
+    let widget = app.state::<Widget>();
+    {
+        let mut layout = widget.lock();
+        let size = layout.size;
+        *layout = Layout { size, ..fresh };
+    }
+    let _ = app.emit("widget-config", config(widget.layout()));
+    host::apply(app);
+    Ok(())
 }
 
 /// Called after the user has dragged the widget.

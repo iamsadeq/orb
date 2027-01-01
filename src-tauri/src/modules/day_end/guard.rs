@@ -23,18 +23,17 @@ const DEFAULT_FROM: i64 = 17 * 60;
 
 static BLOCKED: AtomicBool = AtomicBool::new(false);
 
-pub fn is_enabled(app: &AppHandle) -> bool {
-    app.state::<Db>().with(|conn| enabled(conn)).unwrap_or(true)
-}
-
-pub fn set_enabled(app: &AppHandle, on: bool) {
-    let _ = app
-        .state::<Db>()
-        .with(|conn| settings::set(conn, ENABLED, if on { "on" } else { "off" }));
-}
-
-fn enabled(conn: &Connection) -> rusqlite::Result<bool> {
+pub fn is_enabled(conn: &Connection) -> rusqlite::Result<bool> {
     Ok(settings::get(conn, ENABLED)?.as_deref() != Some("off"))
+}
+
+pub fn from(conn: &Connection) -> rusqlite::Result<i64> {
+    Ok(clock::number(conn, FROM)?.unwrap_or(DEFAULT_FROM))
+}
+
+pub fn set(conn: &Connection, enabled: bool, from: i64) -> rusqlite::Result<()> {
+    settings::set(conn, ENABLED, if enabled { "on" } else { "off" })?;
+    settings::set(conn, FROM, &from.to_string())
 }
 
 /// WM_QUERYENDSESSION, on the thread that owns `hwnd`. True asks Windows to
@@ -62,8 +61,7 @@ pub fn ended(hwnd: HWND, app: &AppHandle, wparam: WPARAM) {
 }
 
 fn is_due(conn: &Connection) -> rusqlite::Result<bool> {
-    let from = clock::number(conn, FROM)?.unwrap_or(DEFAULT_FROM);
-    Ok(enabled(conn)?
+    Ok(is_enabled(conn)?
         && signals::is_open(conn, &clock::today(conn)?)?
-        && clock::is_past(conn, from)?)
+        && clock::is_past(conn, from(conn)?)?)
 }

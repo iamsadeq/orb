@@ -4,6 +4,7 @@ pub mod clock;
 pub mod db;
 pub mod dialog;
 pub mod events;
+pub mod log;
 pub mod migrations;
 pub mod native;
 pub mod power;

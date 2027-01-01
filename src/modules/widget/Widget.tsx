@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type Re
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { dayName, useAction, useBackend } from "../../core/backend";
+import { dayName, duration, useAction, useBackend } from "../../core/backend";
+import { Icon } from "../../core/Icon";
 import type { DayState } from "../signals/types";
+import type { DayUsage } from "../usage/types";
 import "./widget.css";
 
 type Config = { mode: "desktop" | "top" | "strip"; collapsed: boolean; isTest: boolean };
@@ -16,6 +18,7 @@ export function Widget() {
   const config = useConfig();
   const { data: day, error: dayError } = useBackend<DayState>("signals_today");
   const { data: tasks, error: taskError } = useBackend<Task[]>("tasks_today");
+  const { data: usage } = useBackend<DayUsage>("usage_today", { live: true });
   const { run, error: actionError } = useAction();
   const [open, setOpen] = useState(false);
   const root = useWindowSize();
@@ -44,7 +47,11 @@ export function Widget() {
   const card = (
     <section className="card" aria-label="Today">
       <header data-tauri-drag-region>
-        <h1 data-tauri-drag-region>Today</h1>
+        <h1>
+          <button title="Open Orb" onClick={() => void run("dashboard_open")}>
+            Today
+          </button>
+        </h1>
         {config.isTest && <span className="test">TEST</span>}
         <span className="detail" data-tauri-drag-region>
           {isTop ? summary : dayName(day.day)}
@@ -79,9 +86,7 @@ export function Widget() {
                 title="Edit signals"
                 onClick={() => void run("signals_open")}
               >
-                <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
-                  <path d="M10.6 3 13 5.4 5.6 12.8 2.6 13.4 3.2 10.4Z" />
-                </svg>
+                <Icon name="edit" />
               </button>
             </div>
           ) : (
@@ -104,6 +109,7 @@ export function Widget() {
           )}
           <AddTask onAdd={(text) => run("tasks_add", { text })} />
           <footer>
+            {usage && <span>{duration(usage.active)} active</span>}
             <button className="text-button" onClick={() => void run("day_end_open")}>
               {day.closed ? "Day ended" : "End day"}
             </button>

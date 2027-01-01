@@ -5,7 +5,7 @@ use std::path::Path;
 
 use windows::{
     Win32::System::Registry::{
-        HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ, RegGetValueW, RegSetKeyValueW,
+        HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ, RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW,
     },
     core::{HSTRING, PCWSTR, w},
 };
@@ -39,6 +39,13 @@ pub fn enable(exe: &Path) -> windows::core::Result<()> {
         )
         .ok()
     }
+}
+
+pub fn disable() -> windows::core::Result<()> {
+    if read().is_none() {
+        return Ok(());
+    }
+    unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, VALUE_NAME) }.ok()
 }
 
 pub fn is_enabled(exe: &Path) -> bool {

@@ -3,15 +3,14 @@ mod modules;
 
 use std::{env, error::Error};
 
-use serde::Serialize;
-use tauri::{AppHandle, Manager, RunEvent, State};
+use tauri::{AppHandle, Manager, RunEvent};
 
 use crate::{
-    core::{
-        autostart, db::Db, dialog, migrations, migrations::ModuleMigrations, settings, ticker,
-        tray, window,
+    core::{autostart, db::Db, dialog, log, migrations::ModuleMigrations, settings, ticker, tray},
+    modules::{
+        dashboard, day_end, habits, preferences, signals, tasks, usage, usage::Usage, widget,
+        widget::Widget,
     },
-    modules::{day_end, habits, signals, tasks, widget, widget::Widget},
 };
 
 /// Development builds get their own identity: a separate data folder and a
@@ -25,46 +24,35 @@ const MODULES: &[ModuleMigrations] = &[
     signals::MIGRATIONS,
     tasks::MIGRATIONS,
     habits::MIGRATIONS,
+    usage::MIGRATIONS,
 ];
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct AppStatus {
-    version: String,
-    is_dev: bool,
-    data_dir: String,
-    migration_count: u32,
-    autostart: bool,
-}
-
+/// Errors of the pages, so that they end up in the same file.
 #[tauri::command]
-fn app_status(app: AppHandle, db: State<'_, Db>) -> Result<AppStatus, String> {
-    let data_dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
-    Ok(AppStatus {
-        version: app.package_info().version.to_string(),
-        is_dev: cfg!(debug_assertions),
-        data_dir: data_dir.display().to_string(),
-        migration_count: db.with(|conn| migrations::applied_count(conn))?,
-        autostart: env::current_exe().is_ok_and(|exe| autostart::is_enabled(&exe)),
-    })
+fn log_page_error(message: String) {
+    log::error("page", message);
 }
 
 fn setup(app: &AppHandle) -> Result<(), Box<dyn Error>> {
-    let db = Db::open(&app.path().app_data_dir()?, MODULES)?;
+    let dir = app.path().app_data_dir()?;
+    let db = Db::open(&dir, MODULES)?;
+    log::start(&dir);
 
     // Windows must only start the real app.
     let autostart = db.with(|conn| settings::get(conn, settings::AUTOSTART))?;
     if !cfg!(debug_assertions) && autostart.as_deref() == Some("on") {
         // Not being able to register is no reason to refuse to start; the
-        // status window shows the real state.
+        // settings show the real state.
         let _ = autostart::enable(&env::current_exe()?);
     }
 
     app.manage(Widget::load(&db)?);
     app.manage(db);
+    app.manage(Usage::default());
     widget::create(app);
     tray::create(app)?;
     ticker::start(app.clone());
+    usage::start(app.clone());
     Ok(())
 }
 
@@ -82,10 +70,11 @@ pub fn run() {
     let app = tauri::Builder::default()
         // Has to be the first plugin: a second copy exits here.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            window::show_status(app);
+            dashboard::open(app);
         }))
         .invoke_handler(tauri::generate_handler![
-            app_status,
+            log_page_error,
+            dashboard::dashboard_open,
             signals::signals_today,
             signals::signals_set_done,
             signals::signals_review,
@@ -94,11 +83,29 @@ pub fn run() {
             signals::signals_open,
             habits::habits_today,
             habits::habits_add,
+            habits::habits_week,
+            habits::habits_set_done,
+            habits::habits_rename,
+            habits::habits_set_archived,
             day_end::day_end_open,
             day_end::day_end_save,
             tasks::tasks_today,
             tasks::tasks_add,
             tasks::tasks_set_done,
+            tasks::tasks_board,
+            tasks::tasks_edit,
+            tasks::tasks_move,
+            tasks::tasks_set_deleted,
+            usage::usage_today,
+            usage::usage_day,
+            usage::usage_week,
+            preferences::preferences,
+            preferences::preferences_set_widget,
+            preferences::preferences_set_day_start,
+            preferences::preferences_set_reminder,
+            preferences::preferences_set_autostart,
+            preferences::preferences_restore,
+            preferences::preferences_open_folder,
             widget::widget_config,
             widget::widget_set_collapsed,
             widget::widget_resize,
@@ -112,15 +119,16 @@ pub fn run() {
         .build(context);
 
     match app {
-        Ok(app) => app.run(|_app, event| {
+        Ok(app) => app.run(|app, event| match event {
             // Without a code it only means that the last window is gone. The
             // app lives in the tray and ends with "Quit".
-            if let RunEvent::ExitRequested {
+            RunEvent::ExitRequested {
                 code: None, api, ..
-            } = event
-            {
-                api.prevent_exit();
+            } => api.prevent_exit(),
+            RunEvent::Exit => {
+                usage::save(app);
             }
+            _ => {}
         }),
         Err(error) => fail(&error),
     }

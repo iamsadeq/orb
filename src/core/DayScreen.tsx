@@ -3,16 +3,17 @@ import logo from "../logo.svg";
 import { dayName } from "./backend";
 import "./day-screen.css";
 
-type DayScreenProps = { title: string; day: string; children: ReactNode };
+type DayScreenProps = { title: string; day: string; detail?: string; children: ReactNode };
 
 /** The layout of the morning and evening windows. */
-export function DayScreen({ title, day, children }: DayScreenProps) {
+export function DayScreen({ title, day, detail, children }: DayScreenProps) {
   return (
     <div className="day-screen">
       <aside>
         <img src={logo} alt="" width="72" height="72" />
         <h1>{title}</h1>
         <p>{dayName(day)}</p>
+        {detail && <p>{detail}</p>}
       </aside>
       <main>{children}</main>
     </div>

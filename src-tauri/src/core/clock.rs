@@ -1,7 +1,10 @@
 //! The app's own idea of "today": local time, with the day starting at 04:00
 //! by default. Times are stored in UTC.
 
-use chrono::{DateTime, Duration, Local, NaiveDate, NaiveDateTime, SecondsFormat, Timelike, Utc};
+use chrono::{
+    DateTime, Duration, Local, NaiveDate, NaiveDateTime, NaiveTime, SecondsFormat, TimeZone,
+    Timelike, Utc,
+};
 use rusqlite::Connection;
 
 use super::settings;
@@ -11,15 +14,43 @@ const DEFAULT_DAY_START_MINUTES: i64 = 4 * 60;
 const DEV_OFFSET: &str = "dev.day_offset";
 
 pub fn today(conn: &Connection) -> rusqlite::Result<String> {
-    let day_start = number(conn, settings::DAY_START)?.unwrap_or(DEFAULT_DAY_START_MINUTES);
-    let day = logical_day(Local::now().naive_local(), day_start);
-    Ok((day + Duration::days(dev_offset(conn)?)).to_string())
+    Ok(current_day(conn)?.to_string())
+}
+
+fn current_day(conn: &Connection) -> rusqlite::Result<NaiveDate> {
+    let day = logical_day(Local::now().naive_local(), day_start(conn)?);
+    Ok(day + Duration::days(dev_offset(conn)?))
+}
+
+/// The last `count` days, today last.
+pub fn last_days(conn: &Connection, count: i64) -> rusqlite::Result<Vec<String>> {
+    let today = current_day(conn)?;
+    let days = (0..count).rev().map(|back| today - Duration::days(back));
+    Ok(days.map(|day| day.to_string()).collect())
+}
+
+/// Minutes after midnight.
+pub fn day_start(conn: &Connection) -> rusqlite::Result<i64> {
+    Ok(number(conn, settings::DAY_START)?.unwrap_or(DEFAULT_DAY_START_MINUTES))
+}
+
+/// When `day` starts and ends, in milliseconds since 1970.
+pub fn bounds(conn: &Connection, day: &str) -> rusqlite::Result<(i64, i64)> {
+    let day: NaiveDate = day.parse().map_err(|_| rusqlite::Error::InvalidQuery)?;
+    let day_start = Duration::minutes(day_start(conn)?);
+    let start_of = |day: NaiveDate| {
+        let local = day.and_time(NaiveTime::MIN) + day_start;
+        // A time skipped by the change to summer time does not exist.
+        let utc = Local.from_local_datetime(&local).earliest();
+        utc.map_or(local.and_utc().timestamp_millis(), |t| t.timestamp_millis())
+    };
+    Ok((start_of(day), start_of(day + Duration::days(1))))
 }
 
 /// Whether the clock has passed `minutes` after midnight within the app's day:
 /// one in the night still comes after five in the afternoon.
 pub fn is_past(conn: &Connection, minutes: i64) -> rusqlite::Result<bool> {
-    let day_start = number(conn, settings::DAY_START)?.unwrap_or(DEFAULT_DAY_START_MINUTES);
+    let day_start = day_start(conn)?;
     let now = i64::from(Local::now().num_seconds_from_midnight() / 60);
     Ok(is_past_within_day(now, minutes, day_start))
 }

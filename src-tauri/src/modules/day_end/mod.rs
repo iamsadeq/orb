@@ -13,7 +13,7 @@ use super::{
     habits,
     signals::store::{self as signals, Closing},
 };
-use crate::core::{clock, db::Db, events, power, window};
+use crate::core::{clock, db::Db, events, log, power, window};
 
 const LABEL: &str = "evening";
 
@@ -41,11 +41,14 @@ pub fn open(app: &AppHandle) {
     }
     let app = app.clone();
     thread::spawn(move || {
-        window::builder(&app, LABEL)
+        let built = window::builder(&app, LABEL)
             .inner_size(1040.0, 640.0)
             .min_inner_size(820.0, 560.0)
             .center()
-            .build()
+            .build();
+        if let Err(error) = built {
+            log::error("evening window", error);
+        }
     });
 }
 

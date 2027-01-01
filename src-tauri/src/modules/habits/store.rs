@@ -50,6 +50,59 @@ pub fn of_day(conn: &Connection, day: &str) -> rusqlite::Result<Vec<Habit>> {
     .collect()
 }
 
+#[derive(Serialize, Debug)]
+pub struct Row {
+    pub id: i64,
+    pub name: String,
+    /// One answer per asked day.
+    pub done: Vec<bool>,
+}
+
+pub fn over(conn: &Connection, days: &[String]) -> rusqlite::Result<Vec<Row>> {
+    let mut logged =
+        conn.prepare("SELECT EXISTS (SELECT 1 FROM habit_logs WHERE habit_id = ?1 AND day = ?2)")?;
+    named(conn, false)?
+        .into_iter()
+        .map(|(id, name)| {
+            let done = days
+                .iter()
+                .map(|day| logged.query_row(params![id, day], |row| row.get(0)))
+                .collect::<rusqlite::Result<_>>()?;
+            Ok(Row { id, name, done })
+        })
+        .collect()
+}
+
+pub fn named(conn: &Connection, archived: bool) -> rusqlite::Result<Vec<(i64, String)>> {
+    conn.prepare(
+        "SELECT id, name FROM habits WHERE (archived_at IS NOT NULL) = ?1 ORDER BY position, id",
+    )?
+    .query_map([archived], |row| Ok((row.get(0)?, row.get(1)?)))?
+    .collect()
+}
+
+/// An empty name changes nothing.
+pub fn rename(conn: &Connection, id: i64, name: &str) -> rusqlite::Result<()> {
+    let name = name.trim();
+    if !name.is_empty() {
+        conn.execute(
+            "UPDATE habits SET name = ?2 WHERE id = ?1",
+            params![id, name],
+        )?;
+    }
+    Ok(())
+}
+
+/// An archived habit keeps its history and is no longer asked about.
+pub fn set_archived(conn: &Connection, id: i64, archived: bool) -> rusqlite::Result<()> {
+    let now = clock::utc_text(Utc::now());
+    conn.execute(
+        "UPDATE habits SET archived_at = ?2 WHERE id = ?1",
+        params![id, archived.then_some(now)],
+    )?;
+    Ok(())
+}
+
 pub fn add(conn: &Connection, name: &str) -> rusqlite::Result<()> {
     let name = name.trim();
     if name.is_empty() {
@@ -83,6 +136,25 @@ pub fn set_done(conn: &Connection, day: &str, id: i64, done: bool) -> rusqlite::
 mod tests {
     use super::*;
     use crate::core::migrations;
+
+    #[test]
+    fn an_archived_habit_comes_back_with_its_history() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        migrations::run(&mut conn, &[MIGRATIONS]).unwrap();
+        add(&conn, "Read").unwrap();
+        set_done(&conn, "2027-01-01", 1, true).unwrap();
+        rename(&conn, 1, "Read a book").unwrap();
+        set_archived(&conn, 1, true).unwrap();
+        let days = ["2026-12-31".to_owned(), "2027-01-01".to_owned()];
+        assert!(over(&conn, &days).unwrap().is_empty());
+        assert!(of_day(&conn, "2027-01-01").unwrap().is_empty());
+        assert_eq!(named(&conn, true).unwrap().len(), 1);
+
+        set_archived(&conn, 1, false).unwrap();
+        let rows = over(&conn, &days).unwrap();
+        assert_eq!(rows[0].name, "Read a book");
+        assert_eq!(rows[0].done, [false, true]);
+    }
 
     #[test]
     fn a_habit_is_logged_once_per_day_and_can_be_undone() {

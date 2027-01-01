@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { useAction, useBackend } from "../../core/backend";
+import { duration, useAction, useBackend } from "../../core/backend";
 import { Choices, DayScreen } from "../../core/DayScreen";
 import { Habits, type Habit } from "../habits/Habits";
 import type { DayState } from "../signals/types";
+import type { DayUsage } from "../usage/types";
 import "./evening.css";
 
 const OUTCOMES = [
@@ -32,6 +33,16 @@ function Form({ state, habits }: { state: DayState; habits: Habit[] }) {
   );
   const [saving, setSaving] = useState(false);
   const { run, error } = useAction();
+  const { data: usage } = useBackend<DayUsage>("usage_day", {
+    args: { day },
+    live: true,
+  });
+
+  const done = signals.filter(({ id }) => outcomes[id] === "done").length;
+  const recap = [
+    signals.length > 0 && `${done} of ${signals.length} signals done`,
+    usage && `${duration(usage.active)} at the screen`,
+  ].filter(Boolean);
 
   const save = async (then: Then) => {
     setSaving(true);
@@ -45,7 +56,7 @@ function Form({ state, habits }: { state: DayState; habits: Habit[] }) {
   };
 
   return (
-    <DayScreen title="How was today?" day={day}>
+    <DayScreen title="How was today?" day={day} detail={recap.join(", ")}>
       <div className="evening">
         <section>
           <h2>Signals</h2>

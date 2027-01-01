@@ -1,0 +1,89 @@
+.habit-week {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.habit-week .days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.habit-week .head {
+  margin-bottom: -6px;
+  font-size: 14px;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.habit-week .now {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.habit-week .days button {
+  height: 36px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: none;
+}
+
+.habit-week .days button:hover {
+  background: var(--hover);
+}
+
+.habit-week .days button[aria-pressed="true"] {
+  border-color: var(--lavender);
+  background: var(--lavender);
+}
+
+.habit-week .name {
+  display: flex;
+  align-items: center;
+  height: 36px;
+}
+
+.habit-week .text {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.habit-week .count {
+  flex: none;
+  margin: 0 auto 0 10px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+/* Shown when needed, so the grid stays calm. */
+.habit-row .icon-button {
+  opacity: 0;
+}
+
+.habit-row:hover .icon-button,
+.habit-row:focus-within .icon-button {
+  opacity: 1;
+}
+
+.habit-week summary {
+  width: max-content;
+  font-size: 14px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.habit-week ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.habit-week li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}
